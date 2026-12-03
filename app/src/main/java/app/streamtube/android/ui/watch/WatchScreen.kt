@@ -1,5 +1,8 @@
 package app.streamtube.android.ui.watch
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,8 +59,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.streamtube.android.data.CommentItem
@@ -96,6 +103,19 @@ fun WatchScreen(
     var descriptionExpanded by rememberSaveable { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val view = LocalView.current
+
+    LaunchedEffect(fullscreen) {
+        val activity = view.context.findActivity() ?: return@LaunchedEffect
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        if (fullscreen) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
 
     LaunchedEffect(ui.nextUpId) {
         val next = ui.nextUpId ?: return@LaunchedEffect
@@ -118,14 +138,6 @@ fun WatchScreen(
                 onSettings = { showSettings = true },
                 modifier = Modifier.fillMaxSize(),
             )
-            IconButton(
-                onClick = { fullscreen = false },
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(8.dp),
-            ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Exit fullscreen", tint = Color.White)
-            }
         }
     } else {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -347,7 +359,7 @@ private fun WatchContent(
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
-                            text = "${"%.1f".format(ryd.rating * 100)}%",
+                            text = "${"%.1f".format(ryd.likes.toDouble() / (ryd.likes + ryd.dislikes).coerceAtLeast(1) * 100)}%",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -647,4 +659,10 @@ private fun PlaybackSettingsSheet(
         }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

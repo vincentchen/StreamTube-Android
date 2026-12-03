@@ -109,6 +109,7 @@ class PlayerController(context: Context) {
     fun play(media: PlayableMedia, video: VideoItem) {
         _currentVideo.value = video
         _state.update { it.copy(error = null, ended = false) }
+        player.repeatMode = Player.REPEAT_MODE_OFF
         val source = buildSource(media, video)
         player.setMediaSource(source)
         player.prepare()

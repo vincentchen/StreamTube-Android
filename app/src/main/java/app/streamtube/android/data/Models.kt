@@ -165,9 +165,10 @@ data class PlayableMedia(
 )
 
 fun StreamDetails.playable(quality: Int, startMs: Long = 0L): PlayableMedia? {
+    val maxQuality = if (quality <= 0) Int.MAX_VALUE else quality
     val muxed = videoStreams.filter { !it.isVideoOnly }
     val muxedTarget = muxed
-        .filter { it.height <= quality }
+        .filter { it.height <= maxQuality }
         .maxByOrNull { it.height }
         ?: muxed.minByOrNull { it.height }
     if (muxedTarget != null) {
@@ -183,7 +184,7 @@ fun StreamDetails.playable(quality: Int, startMs: Long = 0L): PlayableMedia? {
 
     val videoOnly = videoStreams.filter { it.isVideoOnly }
     val target = videoOnly
-        .filter { it.height <= quality }
+        .filter { it.height <= maxQuality }
         .maxByOrNull { it.height }
         ?: videoOnly.minByOrNull { it.height }
     val audio = audioStreams.firstOrNull { it.format == "M4A" }

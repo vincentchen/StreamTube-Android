@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +71,23 @@ fun SearchScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+        }.collect { last ->
+            val state = vm.ui.value
+            if (
+                state.continuation != null &&
+                !state.loadingMore &&
+                !state.loading &&
+                last >= state.items.size - 3
+            ) {
+                vm.loadMore()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -138,9 +157,7 @@ fun SearchScreen(
                             text = "Clear",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.clickable {
-                                // Clearing is handled through the store on the next search.
-                            },
+                            modifier = Modifier.clickable { vm.clearRecentSearches() },
                         )
                     }
                     LazyColumn {
@@ -210,7 +227,10 @@ fun SearchScreen(
                         title = "No results",
                         message = "Nothing matched \"${ui.query}\". Try another search.",
                     )
-                    else -> LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
+                    else -> LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(bottom = 20.dp),
+                    ) {
                         items(ui.items) { entry ->
                             when (entry) {
                                 is FeedEntry.Video -> VideoRow(
@@ -230,7 +250,6 @@ fun SearchScreen(
                         }
                         if (ui.continuation != null) {
                             item {
-                                LaunchedEffect(ui.continuation) { vm.loadMore() }
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()

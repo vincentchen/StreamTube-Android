@@ -133,6 +133,10 @@ class SearchViewModel(
         _ui.update { it.copy(query = "", suggestions = emptyList(), searched = false) }
     }
 
+    fun clearRecentSearches() {
+        viewModelScope.launch { localStore.clearRecentSearches() }
+    }
+
     fun useRecent(query: String) {
         _ui.update { it.copy(query = query) }
         submit(query)

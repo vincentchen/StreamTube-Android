@@ -183,6 +183,7 @@ fun StreamTopBar(
             )
         },
         modifier = modifier,
+        windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         navigationIcon = { navigationIcon?.invoke() },
         actions = { actions() },
         colors = TopAppBarDefaults.topAppBarColors(

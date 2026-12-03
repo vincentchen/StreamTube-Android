@@ -140,7 +140,9 @@ class ChannelViewModel(
             } else {
                 container.localStore.addSubscription(
                     SavedChannel(
-                        id = details.id,
+                        id = details.id.ifBlank {
+                            app.streamtube.android.util.channelIdFromUrl(details.url).orEmpty()
+                        },
                         name = details.name,
                         url = details.url,
                         avatar = details.avatar,

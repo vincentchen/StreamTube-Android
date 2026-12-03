@@ -150,7 +150,7 @@ private fun StreamTubeRoot(
             return@LaunchedEffect
         }
         val channelId = channelIdFromUrl(link)
-        if (channelId != null && link.contains("/channel/")) {
+        if (channelId != null && (link.contains("/channel/") || link.contains("/@"))) {
             navController.navigate("channel/${android.net.Uri.encode(link)}")
         }
         onDeepLinkHandled()
