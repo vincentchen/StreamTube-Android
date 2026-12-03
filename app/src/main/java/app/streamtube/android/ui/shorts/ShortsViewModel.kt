@@ -9,6 +9,7 @@ import app.streamtube.android.data.StreamDetails
 import app.streamtube.android.data.VideoItem
 import app.streamtube.android.data.playable
 import app.streamtube.android.player.PlayerState
+import app.streamtube.android.util.playbackErrorMessage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -108,27 +109,35 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun play(index: Int) {
         val video = _ui.value.videos.getOrNull(index) ?: return
-        _ui.update { it.copy(index = index, detailsLoading = true, playing = false) }
+        _ui.update { it.copy(index = index, detailsLoading = true, playing = false, error = null) }
         playJob?.cancel()
         playJob = viewModelScope.launch {
+            var failure: Throwable? = null
             val details = detailsCache[video.id] ?: runCatching {
                 repository.streamDetails(video.watchUrl)
-            }.getOrNull()?.also { detailsCache[video.id] = it }
+            }.onFailure { failure = it }.getOrNull()?.also { detailsCache[video.id] = it }
 
             if (_ui.value.index != index) return@launch
             if (details == null) {
-                _ui.update { it.copy(detailsLoading = false) }
+                _ui.update {
+                    it.copy(
+                        detailsLoading = false,
+                        error = playbackErrorMessage(failure, "Could not play this Short"),
+                    )
+                }
                 return@launch
             }
             val media = details.playable(720)
             if (media == null) {
-                _ui.update { it.copy(detailsLoading = false) }
+                _ui.update {
+                    it.copy(detailsLoading = false, error = "No playable stream was found")
+                }
                 return@launch
             }
             player.play(media, details.video)
             player.player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE
             player.player.volume = if (_ui.value.muted) 0f else 1f
-            _ui.update { it.copy(detailsLoading = false, playing = true) }
+            _ui.update { it.copy(detailsLoading = false, playing = true, error = null) }
         }
     }
 

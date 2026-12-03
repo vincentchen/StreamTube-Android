@@ -15,6 +15,7 @@ import app.streamtube.android.data.SponsorCategories
 import app.streamtube.android.data.SponsorSegment
 import app.streamtube.android.data.StreamDetails
 import app.streamtube.android.data.playable
+import app.streamtube.android.util.playbackErrorMessage
 import app.streamtube.android.player.PlayerState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -128,7 +129,7 @@ class WatchViewModel(
                 _ui.update {
                     it.copy(
                         loading = false,
-                        error = error.message ?: "Could not load this video",
+                        error = playbackErrorMessage(error, "Could not load this video"),
                     )
                 }
             }

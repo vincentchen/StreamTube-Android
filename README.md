@@ -96,6 +96,21 @@ CI builds every push and uploads the debug APK as an artifact. See
 The same APK installs on phones, tablets and Android TV. On TV it appears in the
 leanback launcher and is navigated with the remote's D-pad.
 
+## Troubleshooting
+
+### "Sign in to confirm you're not a bot" / `LOGIN_REQUIRED`
+
+YouTube ties this check to the network address, not to the app. It commonly
+appears on VPNs, proxies, datacenter IPs and after a burst of requests, and it
+is usually temporary.
+
+- Turn off any VPN or proxy and retry.
+- Switch between Wi-Fi and mobile data.
+- Stop retrying for a while; repeated attempts can keep the block active.
+- The extractor used here (NewPipeExtractor 0.27.1) has poToken support
+  disabled, so the app cannot bypass this check anonymously. Playback works
+  again once YouTube stops challenging the network.
+
 ## Status
 
 This is an independent hobby project, not affiliated with YouTube or Google.
