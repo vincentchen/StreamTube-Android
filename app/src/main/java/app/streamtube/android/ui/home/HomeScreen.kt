@@ -1,0 +1,113 @@
+package app.streamtube.android.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.streamtube.android.data.HomeCategory
+import app.streamtube.android.data.YouTubeRepository
+import app.streamtube.android.ui.components.ErrorState
+import app.streamtube.android.ui.components.LoadingState
+import app.streamtube.android.ui.components.StreamTopBar
+import app.streamtube.android.ui.components.VideoCard
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.streamtube.android.ui.AppViewModelFactory
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    repository: YouTubeRepository,
+    onOpenVideo: (String) -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val vm: HomeViewModel = viewModel(factory = AppViewModelFactory { HomeViewModel(repository) })
+    val ui by vm.ui.collectAsStateWithLifecycle()
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        StreamTopBar(
+            title = "StreamTube",
+            actions = {
+                IconButton(onClick = onOpenSearch) {
+                    Icon(Icons.Rounded.Search, contentDescription = "Search")
+                }
+                IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                }
+            },
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(HomeCategory.entries.size) { index ->
+                val category = HomeCategory.entries[index]
+                FilterChip(
+                    selected = ui.category == category,
+                    onClick = { vm.select(category) },
+                    label = { Text(category.label) },
+                )
+            }
+        }
+        PullToRefreshBox(
+            isRefreshing = ui.refreshing,
+            onRefresh = vm::refresh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            when {
+                ui.loading && ui.videos.isEmpty() -> LoadingState()
+                ui.error != null && ui.videos.isEmpty() -> ErrorState(
+                    message = ui.error ?: "Something went wrong",
+                    onRetry = vm::refresh,
+                )
+                ui.videos.isEmpty() -> ErrorState(
+                    message = "No videos found in this category",
+                    onRetry = vm::refresh,
+                )
+                else -> LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 300.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(ui.videos, key = { it.id }) { video ->
+                        VideoCard(video = video, onClick = { onOpenVideo(video.id) })
+                    }
+                }
+            }
+        }
+        if (ui.error != null && ui.videos.isNotEmpty()) {
+            Text(
+                text = ui.error.orEmpty(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
