@@ -35,6 +35,7 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
     val playerState: StateFlow<PlayerState> = player.state
 
     private var loadJob: Job? = null
+    private var playJob: Job? = null
     private val detailsCache = mutableMapOf<String, StreamDetails>()
 
     init {
@@ -80,7 +81,8 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun onPageSelected(index: Int) {
-        if (index == _ui.value.index && _ui.value.playing) return
+        val state = _ui.value
+        if (index == state.index && (state.playing || state.detailsLoading)) return
         play(index)
     }
 
@@ -97,7 +99,8 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
     private fun play(index: Int) {
         val video = _ui.value.videos.getOrNull(index) ?: return
         _ui.update { it.copy(index = index, detailsLoading = true, playing = false) }
-        viewModelScope.launch {
+        playJob?.cancel()
+        playJob = viewModelScope.launch {
             val details = detailsCache[video.id] ?: runCatching {
                 repository.streamDetails(video.watchUrl)
             }.getOrNull()?.also { detailsCache[video.id] = it }
@@ -112,8 +115,8 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
                 _ui.update { it.copy(detailsLoading = false) }
                 return@launch
             }
-            player.player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE
             player.play(media, details.video)
+            player.player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE
             player.player.volume = if (_ui.value.muted) 0f else 1f
             _ui.update { it.copy(detailsLoading = false, playing = true) }
         }
