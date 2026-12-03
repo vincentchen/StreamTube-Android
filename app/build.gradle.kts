@@ -13,9 +13,20 @@ android {
         applicationId = "app.streamtube.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         vectorDrawables { useSupportLibrary = true }
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            // Public debug key, committed so local and CI builds share one SHA-1
+            // and Google sign-in can be registered once. Never use for release.
+            storeFile = rootProject.file("keystore/streamtube-debug.jks")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

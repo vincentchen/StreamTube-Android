@@ -59,17 +59,23 @@ credentials. Until it is configured, everything except Google sign-in works.
 3. Create an **OAuth client ID** of type **Android** with:
    - package name `app.streamtube.android`
    - the SHA-1 of the signing certificate that installs the app.
-4. Get the SHA-1 of your debug key:
+4. Add this SHA-1 (the repository's public debug key, used by both local and
+   CI debug builds):
 
-   ```bash
-   keytool -list -v -keystore ~/.android/debug.keystore \
-     -alias androiddebugkey -storepass android -keypass android | grep SHA1
+   ```
+   F7:CD:34:B5:99:F7:1B:6C:91:56:8E:E8:82:CB:E9:52:24:F1:22:EF
    ```
 
-   For a release build use the release keystore's SHA-1 (and add a second
-   Android OAuth client for it). CI-built debug APKs are signed with the
-   workflow's own debug key, so add that SHA-1 too if you want sign-in to work
-   in the downloaded artifact.
+   Verify it yourself with:
+
+   ```bash
+   keytool -list -v -keystore keystore/streamtube-debug.jks \
+     -alias androiddebugkey -storepass android | grep SHA1
+   ```
+
+   For a release build, create your own keystore and add a second Android OAuth
+   client with its SHA-1. The committed debug key is public and must not be used
+   to sign releases.
 
 No client ID needs to be pasted into the source: Android OAuth clients are
 matched by package name and signing certificate. Google may require app

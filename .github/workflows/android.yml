@@ -34,6 +34,11 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Show debug signing SHA-1
+        run: |
+          keytool -list -v -keystore keystore/streamtube-debug.jks \
+            -alias androiddebugkey -storepass android | grep SHA1
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
