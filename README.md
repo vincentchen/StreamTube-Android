@@ -9,7 +9,7 @@ No ads, no tracking, no account required: browse, search, subscribe locally and
 watch through a native player with **SponsorBlock**, **DeArrow** and
 **Return YouTube Dislike** built in.
 
-> Early alpha. Built for phones, tested through GitHub Actions.
+> Early alpha. One APK for phones, tablets and Android TV.
 
 ## Features
 
@@ -24,10 +24,14 @@ watch through a native player with **SponsorBlock**, **DeArrow** and
 - **DeArrow**: community titles and thumbnails
 - **Return YouTube Dislike**: real dislike counts
 - **Local subscriptions** with a latest-uploads feed (YouTube RSS, no account)
+- **Optional Google sign-in** to read the subscriptions of your YouTube account
+  (read-only, Data API v3) and import them locally
 - **History and Watch later** stored on device
 - **Channel pages** with videos, shorts, live streams and playlists
 - **Comments** with pagination
 - **Material 3** UI with dark, light and system themes
+- **Android TV**: leanback launcher entry, D-pad focus rings, navigation rail,
+  remote-friendly Shorts controls and picture-in-picture
 
 ## How it works
 
@@ -38,6 +42,38 @@ watch through a native player with **SponsorBlock**, **DeArrow** and
   on the fly; HLS is used as a fallback.
 - Subscriptions are local. The latest-uploads feed is built from YouTube's
   public RSS feeds, so no Google account is needed.
+- Google sign-in is optional. It requests only the read-only YouTube scope and
+  loads the account's subscriptions through the YouTube Data API v3. The access
+  token stays in memory and is never written to disk.
+
+## Google sign-in setup
+
+Sign-in uses an OAuth client that you create yourself; the repository ships no
+credentials. Until it is configured, everything except Google sign-in works.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) create (or pick)
+   a project and enable **YouTube Data API v3**.
+2. Configure the OAuth consent screen. Add the scope
+   `https://www.googleapis.com/auth/youtube.readonly` and add yourself as a test
+   user while the app is unverified.
+3. Create an **OAuth client ID** of type **Android** with:
+   - package name `app.streamtube.android`
+   - the SHA-1 of the signing certificate that installs the app.
+4. Get the SHA-1 of your debug key:
+
+   ```bash
+   keytool -list -v -keystore ~/.android/debug.keystore \
+     -alias androiddebugkey -storepass android -keypass android | grep SHA1
+   ```
+
+   For a release build use the release keystore's SHA-1 (and add a second
+   Android OAuth client for it). CI-built debug APKs are signed with the
+   workflow's own debug key, so add that SHA-1 too if you want sign-in to work
+   in the downloaded artifact.
+
+No client ID needs to be pasted into the source: Android OAuth clients are
+matched by package name and signing certificate. Google may require app
+verification before the read-only YouTube scope is granted to non-test users.
 
 ## Build
 
@@ -50,6 +86,9 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 CI builds every push and uploads the debug APK as an artifact. See
 [`.github/workflows/android.yml`](.github/workflows/android.yml).
+
+The same APK installs on phones, tablets and Android TV. On TV it appears in the
+leanback launcher and is navigated with the remote's D-pad.
 
 ## Status
 

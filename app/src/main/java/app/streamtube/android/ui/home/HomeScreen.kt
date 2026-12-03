@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -21,8 +21,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.streamtube.android.data.HomeCategory
@@ -31,6 +35,7 @@ import app.streamtube.android.ui.components.ErrorState
 import app.streamtube.android.ui.components.LoadingState
 import app.streamtube.android.ui.components.StreamTopBar
 import app.streamtube.android.ui.components.VideoCard
+import app.streamtube.android.ui.isTelevision
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.streamtube.android.ui.AppViewModelFactory
 
@@ -44,6 +49,14 @@ fun HomeScreen(
 ) {
     val vm: HomeViewModel = viewModel(factory = AppViewModelFactory { HomeViewModel(repository) })
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val isTv = isTelevision()
+    val firstCard = remember { FocusRequester() }
+
+    LaunchedEffect(isTv, ui.videos.size) {
+        if (isTv && ui.videos.isNotEmpty()) {
+            runCatching { firstCard.requestFocus() }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
@@ -95,8 +108,16 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    items(ui.videos, key = { it.id }) { video ->
-                        VideoCard(video = video, onClick = { onOpenVideo(video.id) })
+                    itemsIndexed(ui.videos, key = { _, video -> video.id }) { index, video ->
+                        VideoCard(
+                            video = video,
+                            onClick = { onOpenVideo(video.id) },
+                            modifier = if (index == 0) {
+                                Modifier.focusRequester(firstCard)
+                            } else {
+                                Modifier
+                            },
+                        )
                     }
                 }
             }

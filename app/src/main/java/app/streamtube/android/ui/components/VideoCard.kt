@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.streamtube.android.data.VideoItem
+import app.streamtube.android.ui.tvFocusRing
 import app.streamtube.android.util.formatDuration
 
 @Composable
@@ -47,6 +48,7 @@ fun VideoCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .tvFocusRing(RoundedCornerShape(16.dp))
             .padding(bottom = 8.dp),
     ) {
         Box(
@@ -135,6 +137,7 @@ fun VideoRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .tvFocusRing(RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -209,6 +212,7 @@ fun ShortCard(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
+            .tvFocusRing(RoundedCornerShape(16.dp))
             .padding(4.dp),
     ) {
         Box(
@@ -248,6 +252,7 @@ fun ChannelRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .tvFocusRing(RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -33,6 +33,8 @@ class AppContainer(context: Context) {
     val sponsorBlock = SponsorBlockClient(okHttp)
     val deArrow = DeArrowClient(okHttp)
     val ryd = RydClient(okHttp)
+    val googleAuth = GoogleAuthManager(appContext)
+    val accountClient = YouTubeAccountClient(okHttp)
     val localStore = LocalStore(appContext)
     val settingsStore = SettingsStore(appContext)
     val player = PlayerController(appContext)

@@ -5,6 +5,7 @@ package app.streamtube.android.ui.shorts
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,12 +37,20 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +67,8 @@ import app.streamtube.android.data.VideoItem
 import app.streamtube.android.ui.AppViewModelFactory
 import app.streamtube.android.ui.components.ErrorState
 import app.streamtube.android.ui.components.NetworkImage
+import app.streamtube.android.ui.isTelevision
+import kotlinx.coroutines.launch
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -70,6 +81,15 @@ fun ShortsScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { ui.videos.size })
+    val isTv = isTelevision()
+    val pagerFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(isTv, ui.videos.size) {
+        if (isTv && ui.videos.isNotEmpty()) {
+            runCatching { pagerFocus.requestFocus() }
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose { vm.stopPlayback() }
@@ -90,7 +110,38 @@ fun ShortsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .focusRequester(pagerFocus)
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) {
+                    return@onPreviewKeyEvent false
+                }
+                when (event.key) {
+                    Key.DirectionUp -> {
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                (pagerState.currentPage - 1).coerceAtLeast(0),
+                            )
+                        }
+                        true
+                    }
+                    Key.DirectionDown -> {
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                (pagerState.currentPage + 1)
+                                    .coerceAtMost((ui.videos.size - 1).coerceAtLeast(0)),
+                            )
+                        }
+                        true
+                    }
+                    Key.DirectionCenter, Key.Enter, Key.MediaPlayPause -> {
+                        vm.togglePlayPause()
+                        true
+                    }
+                    else -> false
+                }
+            }
+            .focusable(),
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),

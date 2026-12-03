@@ -10,19 +10,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,11 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -46,6 +50,7 @@ import androidx.navigation.navArgument
 import app.streamtube.android.data.AppContainer
 import app.streamtube.android.data.ThemeMode
 import app.streamtube.android.ui.channel.ChannelScreen
+import app.streamtube.android.ui.isTelevision
 import app.streamtube.android.ui.home.HomeScreen
 import app.streamtube.android.ui.library.LibraryScreen
 import app.streamtube.android.ui.search.SearchScreen
@@ -139,6 +144,11 @@ private val topDestinations = listOf(
     TopDestination("library", "Library", Icons.Rounded.VideoLibrary),
 )
 
+private val tvDestinations = topDestinations + listOf(
+    TopDestination("search", "Search", Icons.Rounded.Search),
+    TopDestination("settings", "Settings", Icons.Rounded.Settings),
+)
+
 @Composable
 private fun StreamTubeRoot(
     container: AppContainer,
@@ -149,8 +159,6 @@ private fun StreamTubeRoot(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = topDestinations.any { it.route == currentRoute }
-
     val openVideo: (String) -> Unit = { id ->
         navController.navigate("watch/$id") {
             if (currentRoute == "watch/{videoId}") {
@@ -174,23 +182,33 @@ private fun StreamTubeRoot(
         onDeepLinkHandled()
     }
 
+    val isTv = isTelevision()
+    val navigationRoutes = if (isTv) {
+        tvDestinations.map { it.route }.toSet()
+    } else {
+        topDestinations.map { it.route }.toSet()
+    }
+    val showNavigation = currentRoute in navigationRoutes
+
+    val navigateTop: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            if (showBottomBar) {
+            if (!isTv && showNavigation) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     topDestinations.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute == destination.route,
-                            onClick = {
-                                navController.navigate(destination.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navigateTop(destination.route) },
                             icon = {
                                 Icon(destination.icon, contentDescription = destination.label)
                             },
@@ -201,106 +219,161 @@ private fun StreamTubeRoot(
             }
         },
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                ),
-        ) {
-            NavHost(
-                navController = navController,
-                startDestination = "home",
-                modifier = Modifier.fillMaxSize(),
+        if (isTv) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
             ) {
-                composable("home") {
-                    HomeScreen(
-                        repository = container.repository,
-                        onOpenVideo = openVideo,
-                        onOpenSearch = { navController.navigate("search") },
-                        onOpenSettings = { navController.navigate("settings") },
+                if (showNavigation) {
+                    TvNavigationRail(
+                        currentRoute = currentRoute,
+                        onNavigate = navigateTop,
                     )
                 }
-                composable("search") {
-                    SearchScreen(
-                        repository = container.repository,
-                        localStore = container.localStore,
-                        onBack = { navController.popBackStack() },
-                        onOpenVideo = openVideo,
-                        onOpenChannel = { url ->
-                            navController.navigate("channel/${android.net.Uri.encode(url)}")
-                        },
-                    )
-                }
-                composable("shorts") {
-                    ShortsScreen(
-                        container = container,
-                        onBack = {
-                            if (!navController.popBackStack()) {
-                                navController.navigate("home")
-                            }
-                        },
-                        onOpenVideo = openVideo,
-                    )
-                }
-                composable("subscriptions") {
-                    SubscriptionsScreen(
-                        container = container,
-                        onOpenVideo = openVideo,
-                        onOpenChannel = { url ->
-                            navController.navigate("channel/${android.net.Uri.encode(url)}")
-                        },
-                        onOpenSearch = { navController.navigate("search") },
-                    )
-                }
-                composable("library") {
-                    LibraryScreen(
-                        container = container,
-                        onOpenVideo = openVideo,
-                        onOpenSearch = { navController.navigate("search") },
-                    )
-                }
-                composable("settings") {
-                    SettingsScreen(
-                        container = container,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable(
-                    route = "watch/{videoId}",
-                    arguments = listOf(navArgument("videoId") { type = NavType.StringType }),
-                ) { entry ->
-                    val videoId = entry.arguments?.getString("videoId").orEmpty()
-                    WatchScreen(
-                        videoId = videoId,
-                        container = container,
-                        onBack = { navController.popBackStack() },
-                        onOpenVideo = openVideo,
-                        onOpenChannel = { url ->
-                            navController.navigate("channel/${android.net.Uri.encode(url)}")
-                        },
-                        onPip = onEnterPip,
-                    )
-                }
-                composable(
-                    route = "channel/{channelUrl}",
-                    arguments = listOf(navArgument("channelUrl") { type = NavType.StringType }),
-                ) { entry ->
-                    val url = android.net.Uri.decode(
-                        entry.arguments?.getString("channelUrl").orEmpty(),
-                    )
-                    ChannelScreen(
-                        channelUrl = url,
-                        container = container,
-                        onBack = { navController.popBackStack() },
-                        onOpenVideo = openVideo,
-                        onOpenChannel = { next ->
-                            navController.navigate("channel/${android.net.Uri.encode(next)}")
-                        },
-                    )
-                }
+                AppNavHost(
+                    navController = navController,
+                    container = container,
+                    openVideo = openVideo,
+                    onEnterPip = onEnterPip,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
             }
+        } else {
+            AppNavHost(
+                navController = navController,
+                container = container,
+                openVideo = openVideo,
+                onEnterPip = onEnterPip,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TvNavigationRail(currentRoute: String?, onNavigate: (String) -> Unit) {
+    NavigationRail(
+        modifier = Modifier.fillMaxHeight(),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        tvDestinations.forEach { destination ->
+            NavigationRailItem(
+                selected = currentRoute == destination.route,
+                onClick = { onNavigate(destination.route) },
+                icon = {
+                    Icon(destination.icon, contentDescription = destination.label)
+                },
+                label = { Text(destination.label) },
+                alwaysShowLabel = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppNavHost(
+    navController: androidx.navigation.NavHostController,
+    container: AppContainer,
+    openVideo: (String) -> Unit,
+    onEnterPip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = "home",
+        modifier = modifier,
+    ) {
+        composable("home") {
+            HomeScreen(
+                repository = container.repository,
+                onOpenVideo = openVideo,
+                onOpenSearch = { navController.navigate("search") },
+                onOpenSettings = { navController.navigate("settings") },
+            )
+        }
+        composable("search") {
+            SearchScreen(
+                repository = container.repository,
+                localStore = container.localStore,
+                onBack = { navController.popBackStack() },
+                onOpenVideo = openVideo,
+                onOpenChannel = { url ->
+                    navController.navigate("channel/${android.net.Uri.encode(url)}")
+                },
+            )
+        }
+        composable("shorts") {
+            ShortsScreen(
+                container = container,
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate("home")
+                    }
+                },
+                onOpenVideo = openVideo,
+            )
+        }
+        composable("subscriptions") {
+            SubscriptionsScreen(
+                container = container,
+                onOpenVideo = openVideo,
+                onOpenChannel = { url ->
+                    navController.navigate("channel/${android.net.Uri.encode(url)}")
+                },
+                onOpenSearch = { navController.navigate("search") },
+                onOpenSettings = { navController.navigate("settings") },
+            )
+        }
+        composable("library") {
+            LibraryScreen(
+                container = container,
+                onOpenVideo = openVideo,
+                onOpenSearch = { navController.navigate("search") },
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                container = container,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = "watch/{videoId}",
+            arguments = listOf(navArgument("videoId") { type = NavType.StringType }),
+        ) { entry ->
+            val videoId = entry.arguments?.getString("videoId").orEmpty()
+            WatchScreen(
+                videoId = videoId,
+                container = container,
+                onBack = { navController.popBackStack() },
+                onOpenVideo = openVideo,
+                onOpenChannel = { url ->
+                    navController.navigate("channel/${android.net.Uri.encode(url)}")
+                },
+                onPip = onEnterPip,
+            )
+        }
+        composable(
+            route = "channel/{channelUrl}",
+            arguments = listOf(navArgument("channelUrl") { type = NavType.StringType }),
+        ) { entry ->
+            val url = android.net.Uri.decode(
+                entry.arguments?.getString("channelUrl").orEmpty(),
+            )
+            ChannelScreen(
+                channelUrl = url,
+                container = container,
+                onBack = { navController.popBackStack() },
+                onOpenVideo = openVideo,
+                onOpenChannel = { next ->
+                    navController.navigate("channel/${android.net.Uri.encode(next)}")
+                },
+            )
         }
     }
 }
