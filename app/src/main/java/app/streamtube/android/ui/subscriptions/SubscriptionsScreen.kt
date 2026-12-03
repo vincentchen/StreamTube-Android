@@ -1,5 +1,7 @@
 package app.streamtube.android.ui.subscriptions
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -65,6 +68,11 @@ fun SubscriptionsScreen(
         factory = AppViewModelFactory { SubscriptionsViewModel(container) },
     )
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val signInLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        container.googleAuth.handleSignInResult(result.data)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
@@ -107,7 +115,13 @@ fun SubscriptionsScreen(
                                 onOpenChannel = onOpenChannel,
                             )
                         } else {
-                            SignInPrompt(onOpenSettings = onOpenSettings)
+                            SignInPrompt(
+                                busy = ui.googleBusy,
+                                onSignIn = {
+                                    signInLauncher.launch(container.googleAuth.signInIntent())
+                                },
+                                onOpenSettings = onOpenSettings,
+                            )
                         }
                     }
 
@@ -321,7 +335,11 @@ private fun GoogleAccountCard(
 }
 
 @Composable
-private fun SignInPrompt(onOpenSettings: () -> Unit) {
+private fun SignInPrompt(
+    busy: Boolean,
+    onSignIn: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -338,6 +356,12 @@ private fun SignInPrompt(onOpenSettings: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onOpenSettings) { Text("Open settings to sign in") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = onSignIn, enabled = !busy) {
+                Text("Sign in with Google")
+            }
+            Spacer(Modifier.width(8.dp))
+            TextButton(onClick = onOpenSettings) { Text("Settings") }
+        }
     }
 }

@@ -62,6 +62,10 @@ class GoogleAuthManager(context: Context) {
     fun signInIntent(): Intent = client().signInIntent
 
     fun handleSignInResult(data: Intent?) {
+        if (data == null) {
+            _state.update { it.copy(busy = false, error = "Sign-in was cancelled.") }
+            return
+        }
         scope.launch {
             _state.update { it.copy(busy = true, error = null) }
             runCatching { GoogleSignIn.getSignedInAccountFromIntent(data).await() }

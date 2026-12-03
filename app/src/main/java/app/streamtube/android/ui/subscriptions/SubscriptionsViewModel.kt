@@ -25,6 +25,7 @@ data class SubscriptionsUiState(
     val error: String? = null,
     val loaded: Boolean = false,
     val googleUser: GoogleUser? = null,
+    val googleBusy: Boolean = false,
     val accountChannels: List<ChannelItem> = emptyList(),
     val accountLoading: Boolean = false,
     val accountError: String? = null,
@@ -48,7 +49,7 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
         }
         viewModelScope.launch {
             container.googleAuth.state.collect { auth ->
-                _ui.update { it.copy(googleUser = auth.user) }
+                _ui.update { it.copy(googleUser = auth.user, googleBusy = auth.busy) }
                 if (auth.user == null) {
                     accountEmail = null
                     _ui.update {
