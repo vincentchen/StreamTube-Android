@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package app.streamtube.android.ui.shorts
 
 import android.content.Intent
@@ -30,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,6 +70,10 @@ fun ShortsScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { ui.videos.size })
+
+    DisposableEffect(Unit) {
+        onDispose { vm.stopPlayback() }
+    }
 
     LaunchedEffect(ui.videos.size) {
         if (ui.videos.isNotEmpty() && pagerState.currentPage >= ui.videos.size) {

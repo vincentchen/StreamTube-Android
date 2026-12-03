@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package app.streamtube.android.ui.watch
 
 import android.app.Activity
@@ -48,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -104,6 +107,16 @@ fun WatchScreen(
     var showSettings by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val view = LocalView.current
+
+    LaunchedEffect(Unit) { vm.ensurePlaying() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (container.player.currentVideo.value?.id == videoId) {
+                container.player.stop()
+            }
+        }
+    }
 
     LaunchedEffect(fullscreen) {
         val activity = view.context.findActivity() ?: return@LaunchedEffect

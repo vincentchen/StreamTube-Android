@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package app.streamtube.android.ui.watch
 
 import androidx.lifecycle.ViewModel
@@ -70,6 +72,7 @@ class WatchViewModel(
 
     private val skipped = mutableSetOf<String>()
     private var lastSavedPosition = 0L
+    private var lastKnownPosition = 0L
     private var messageJob: Job? = null
 
     init {
@@ -81,6 +84,8 @@ class WatchViewModel(
         }
         viewModelScope.launch {
             player.state.collect { state ->
+                if (state.videoId != videoId) return@collect
+                if (state.positionMs > 0) lastKnownPosition = state.positionMs
                 if (state.positionMs > 0 && abs(state.positionMs - lastSavedPosition) > 10_000) {
                     lastSavedPosition = state.positionMs
                     localStore.updateHistoryPosition(videoId, state.positionMs)
@@ -128,6 +133,13 @@ class WatchViewModel(
                 }
             }
         }
+    }
+
+    fun ensurePlaying() {
+        val details = _ui.value.details ?: return
+        if (player.currentVideo.value?.id == videoId) return
+        val start = lastKnownPosition.takeIf { it > 5_000 } ?: 0L
+        play(details, _ui.value.selectedQuality, start)
     }
 
     fun consumeNextUp() {

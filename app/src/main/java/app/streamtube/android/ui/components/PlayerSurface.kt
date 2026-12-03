@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package app.streamtube.android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility

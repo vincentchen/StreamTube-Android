@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package app.streamtube.android.ui.shorts
 
 import androidx.lifecycle.ViewModel
@@ -86,6 +88,14 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
         play(index)
     }
 
+    fun stopPlayback() {
+        val current = player.currentVideo.value?.id ?: return
+        if (_ui.value.videos.none { it.id == current }) return
+        player.stop()
+        player.player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_OFF
+        _ui.update { it.copy(playing = false) }
+    }
+
     fun togglePlayPause() {
         player.togglePlayPause()
     }
@@ -124,7 +134,6 @@ class ShortsViewModel(private val container: AppContainer) : ViewModel() {
 
     override fun onCleared() {
         super.onCleared()
-        player.player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_OFF
-        player.stop()
+        stopPlayback()
     }
 }

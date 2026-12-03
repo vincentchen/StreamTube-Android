@@ -1,5 +1,7 @@
 # StreamTube for Android
 
+[![Android CI](https://github.com/vincentchen/StreamTube-Android/actions/workflows/android.yml/badge.svg)](https://github.com/vincentchen/StreamTube-Android/actions/workflows/android.yml)
+
 A native Android YouTube client inspired by
 [Stream Tube Desktop](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop).
 

@@ -60,13 +60,14 @@ import app.streamtube.android.util.videoIdFromUrl
 class MainActivity : ComponentActivity() {
 
     private var deepLink by mutableStateOf<String?>(null)
+    private lateinit var container: AppContainer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         deepLink = parseIntent(intent)
 
-        val container = (application as StreamTubeApp).container
+        container = (application as StreamTubeApp).container
         setContent {
             val settings by container.settingsStore.settings.collectAsStateWithLifecycle(
                 initialValue = app.streamtube.android.data.Settings(),
@@ -103,14 +104,23 @@ class MainActivity : ComponentActivity() {
         return data.toString()
     }
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (::container.isInitialized && container.player.player.isPlaying) {
+            enterPip()
+        }
+    }
+
     private fun enterPip() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             runCatching {
-                enterPictureInPictureMode(
-                    PictureInPictureParams.Builder()
-                        .setAspectRatio(Rational(16, 9))
-                        .build(),
-                )
+                val builder = PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(16, 9))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    builder.setAutoEnterEnabled(true)
+                    builder.setSeamlessResizeEnabled(true)
+                }
+                enterPictureInPictureMode(builder.build())
             }
         }
     }
@@ -140,6 +150,14 @@ private fun StreamTubeRoot(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = topDestinations.any { it.route == currentRoute }
+
+    val openVideo: (String) -> Unit = { id ->
+        navController.navigate("watch/$id") {
+            if (currentRoute == "watch/{videoId}") {
+                popUpTo("watch/{videoId}") { inclusive = true }
+            }
+        }
+    }
 
     LaunchedEffect(deepLink) {
         val link = deepLink ?: return@LaunchedEffect
@@ -199,7 +217,7 @@ private fun StreamTubeRoot(
                 composable("home") {
                     HomeScreen(
                         repository = container.repository,
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenSearch = { navController.navigate("search") },
                         onOpenSettings = { navController.navigate("settings") },
                     )
@@ -209,7 +227,7 @@ private fun StreamTubeRoot(
                         repository = container.repository,
                         localStore = container.localStore,
                         onBack = { navController.popBackStack() },
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenChannel = { url ->
                             navController.navigate("channel/${android.net.Uri.encode(url)}")
                         },
@@ -223,13 +241,13 @@ private fun StreamTubeRoot(
                                 navController.navigate("home")
                             }
                         },
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                     )
                 }
                 composable("subscriptions") {
                     SubscriptionsScreen(
                         container = container,
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenChannel = { url ->
                             navController.navigate("channel/${android.net.Uri.encode(url)}")
                         },
@@ -239,7 +257,7 @@ private fun StreamTubeRoot(
                 composable("library") {
                     LibraryScreen(
                         container = container,
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenSearch = { navController.navigate("search") },
                     )
                 }
@@ -258,7 +276,7 @@ private fun StreamTubeRoot(
                         videoId = videoId,
                         container = container,
                         onBack = { navController.popBackStack() },
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenChannel = { url ->
                             navController.navigate("channel/${android.net.Uri.encode(url)}")
                         },
@@ -276,7 +294,7 @@ private fun StreamTubeRoot(
                         channelUrl = url,
                         container = container,
                         onBack = { navController.popBackStack() },
-                        onOpenVideo = { id -> navController.navigate("watch/$id") },
+                        onOpenVideo = openVideo,
                         onOpenChannel = { next ->
                             navController.navigate("channel/${android.net.Uri.encode(next)}")
                         },
