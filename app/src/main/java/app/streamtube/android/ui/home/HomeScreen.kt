@@ -102,11 +102,19 @@ fun HomeScreen(
                     onRetry = vm::refresh,
                 )
                 else -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 300.dp),
+                    columns = if (isTv) {
+                        GridCells.Fixed(2) // TV: 2 columns, larger targets for remote navigation
+                    } else {
+                        GridCells.Adaptive(minSize = 300.dp)
+                    },
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = if (isTv) {
+                        PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp)
+                    } else {
+                        PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp)
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(if (isTv) { 24.dp } else { 16.dp }),
+                    verticalArrangement = Arrangement.spacedBy(if (isTv) { 8.dp } else { 4.dp }),
                 ) {
                     itemsIndexed(ui.videos, key = { _, video -> video.id }) { index, video ->
                         VideoCard(
