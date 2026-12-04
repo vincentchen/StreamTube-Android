@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">StreamTube</string>
+
+    <!-- Bot check / LOGIN_REQUIRED error -->
+    <string name="bot_check_message">
+        YouTube is asking this network to sign in. That is a temporary IP block, not an app error.
+        Turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.
+    </string>
+
+    <!-- Generic error messages -->
+    <string name="error_could_not_load_this_video">Could not load this video</string>
+    <string name="error_could_not_load_this_short">Could not play this Short</string>
+    <string name="error_no_playable_stream">No playable stream was found</string>
+    <string name="error_no_shorts_found">No Shorts found</string>
+    <string name="error_no_shorts_right_now">No Shorts right now</string>
+    <string name="error_could_not_load_channel">Could not load this channel</string>
+    <string name="error_could_not_load_tab">Could not load this tab</string>
+    <string name="error_could_not_load_feed">Could not load the feed</string>
+    <string name="error_could_not_load_subscriptions">Could not load your Google subscriptions</string>
+
+    <!-- UI labels -->
+    <string name="menu_home">Home</string>
+    <string name="menu_watch">Watch</string>
+    <string name="menu_shorts">Shorts</string>
+    <string name="menu_channel">Channel</string>
+    <string name="menu_subscriptions">Subscriptions</string>
+    <string name="menu_library">Library</string>
+    <string name="menu_settings">Settings</string>
 </resources>
