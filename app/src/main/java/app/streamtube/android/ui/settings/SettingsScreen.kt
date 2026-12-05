@@ -423,6 +423,7 @@ private fun GoogleAccountSection(container: AppContainer) {
 @Composable
 private fun YouTubePlaybackSection(container: AppContainer) {
     val cookie by container.youTubeCookieStore.cookie.collectAsStateWithLifecycle()
+    val cookieValid = container.youTubeCookieStore.isCookieValid()
     var editing by remember { mutableStateOf(false) }
     var signingIn by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
@@ -440,6 +441,21 @@ private fun YouTubePlaybackSection(container: AppContainer) {
                 text = stringResource(R.string.youtube_cookie_imported),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
+            )
+            // Show validation badge
+            Text(
+                text = if (cookieValid) {
+                    stringResource(R.string.youtube_cookie_valid)
+                } else {
+                    stringResource(R.string.youtube_cookie_invalid)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (cookieValid) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+                modifier = Modifier.padding(start = 4.dp),
             )
             Spacer(Modifier.height(8.dp))
         }

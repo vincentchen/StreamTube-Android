@@ -23,7 +23,17 @@ class YouTubeCookieStore(context: Context) {
 
     val cookie: StateFlow<String?> = _cookie.asStateFlow()
 
+    /** Returns the current raw cookie, or null when none is stored. */
     fun current(): String? = _cookie.value
+
+    /**
+     * Validates whether the stored cookie can produce a working SAPISIDHASH for YouTube playback.
+     * Returns null when no cookie is stored, or when the cookie has no SAPISID/__Secure-3PAPISID.
+     */
+    fun isCookieValid(): Boolean {
+        val c = _cookie.value
+        return c != null && YouTubeCookies.sapisidHash(c) != null
+    }
 
     /** Returns false when the pasted value has no cookies or cannot authenticate playback. */
     fun save(raw: String): Boolean {
