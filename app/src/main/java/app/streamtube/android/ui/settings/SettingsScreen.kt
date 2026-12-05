@@ -457,6 +457,13 @@ private fun YouTubePlaybackSection(container: AppContainer) {
                 },
                 modifier = Modifier.padding(start = 4.dp),
             )
+            // Debug: show actual boolean value
+            Text(
+                text = "isValid=${cookieValid}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 4.dp),
+            )
             Spacer(Modifier.height(8.dp))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
