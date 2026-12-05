@@ -32,7 +32,9 @@ class YouTubeCookieStore(context: Context) {
      */
     fun isCookieValid(): Boolean {
         val c = _cookie.value
-        return c != null && YouTubeCookies.sapisidHash(c) != null
+        val result = c != null && YouTubeCookies.sapisidHash(c) != null
+        Log.d(TAG, "isCookieValid result=$result")
+        return result
     }
 
     /** Returns false when the pasted value has no cookies or cannot authenticate playback. */
