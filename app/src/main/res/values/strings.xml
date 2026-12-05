@@ -8,6 +8,18 @@
         Turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.
     </string>
 
+    <!-- Search -->
+    <string name="search_hint">Search YouTube</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_no_recent">No recent searches</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_videos">Videos</string>
+    <string name="search_filter_channels">Channels</string>
+
+    <!-- Search results -->
+    <string name="search_no_results">Nothing matched \"${query}\". Try another search.</string>
+
     <!-- Generic error messages -->
     <string name="error_could_not_load_this_video">Could not load this video</string>
     <string name="error_could_not_load_this_short">Could not play this Short</string>

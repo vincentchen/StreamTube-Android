@@ -26,8 +26,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.streamtube.android.data.AppContainer
+import app.streamtube.android.ui.isTelevision
 import app.streamtube.android.ui.AppViewModelFactory
 import app.streamtube.android.ui.components.EmptyState
 import app.streamtube.android.ui.components.StreamTopBar
@@ -42,6 +44,14 @@ fun LibraryScreen(
     val vm: LibraryViewModel = viewModel(
         factory = AppViewModelFactory { LibraryViewModel(container) },
     )
+    val isTv = isTelevision()
+
+    LaunchedEffect(isTv) {
+        if (isTv) {
+            // Set focus after layout for TV navigation with remote
+        }
+    }
+
     val ui by vm.ui.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize()) {

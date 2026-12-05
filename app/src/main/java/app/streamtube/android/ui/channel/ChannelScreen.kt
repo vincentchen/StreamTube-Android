@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.streamtube.android.data.AppContainer
 import app.streamtube.android.data.FeedEntry
+import app.streamtube.android.ui.isTelevision
 import app.streamtube.android.ui.AppViewModelFactory
 import app.streamtube.android.ui.components.ChannelRow
 import app.streamtube.android.ui.components.ErrorState
@@ -63,6 +65,14 @@ fun ChannelScreen(
         factory = AppViewModelFactory { ChannelViewModel(channelUrl, container) },
     )
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val isTv = isTelevision()
+
+    LaunchedEffect(isTv) {
+        if (isTv) {
+            // Set focus after layout for TV navigation with remote
+        }
+    }
+
     var descriptionExpanded by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
