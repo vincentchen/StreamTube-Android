@@ -101,7 +101,10 @@ fun SearchScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(
+                    Icons.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.action_back),
+                )
             }
             TextField(
                 value = ui.query,
@@ -116,7 +119,10 @@ fun SearchScreen(
                 trailingIcon = {
                     if (ui.query.isNotEmpty()) {
                         IconButton(onClick = vm::clear) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.action_clear),
+                            )
                         }
                     }
                 },
@@ -228,11 +234,11 @@ fun SearchScreen(
                 when {
                     ui.loading -> LoadingState()
                     ui.error != null -> ErrorState(
-                        message = ui.error ?: "Search failed",
+                        message = ui.error ?: stringResource(R.string.search_failed),
                         onRetry = { vm.submit() },
                     )
                     ui.items.isEmpty() -> EmptyState(
-                        title = "No results",
+                        title = stringResource(R.string.search_no_results_title),
                         message = stringResource(R.string.search_no_results, ui.query),
                     )
                     else -> LazyColumn(

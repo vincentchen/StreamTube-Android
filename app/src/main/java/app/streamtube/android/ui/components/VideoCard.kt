@@ -30,9 +30,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.streamtube.android.R
 import app.streamtube.android.data.VideoItem
 import app.streamtube.android.ui.tvFocusRing
 import app.streamtube.android.util.formatDuration
@@ -311,7 +313,7 @@ fun LiveBadge(modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(4.dp),
     ) {
         Text(
-            text = "LIVE",
+            text = stringResource(R.string.label_live),
             color = Color.White,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,

@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,6 +65,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import app.streamtube.android.R
 import app.streamtube.android.data.AppContainer
 import app.streamtube.android.data.VideoItem
 import app.streamtube.android.ui.AppViewModelFactory
@@ -165,12 +167,12 @@ fun ShortsScreen(
                 color = Color.White,
             )
             ui.error != null && ui.videos.isEmpty() -> ErrorState(
-                message = ui.error ?: "Could not load Shorts",
+                message = ui.error ?: stringResource(R.string.error_could_not_load_shorts),
                 onRetry = vm::load,
                 modifier = Modifier.fillMaxSize(),
             )
             ui.videos.isEmpty() -> Text(
-                text = "No Shorts right now",
+                text = stringResource(R.string.shorts_none),
                 color = Color.White,
                 modifier = Modifier.align(Alignment.Center),
             )
@@ -197,7 +199,12 @@ fun ShortsScreen(
                                     "https://www.youtube.com/shorts/${video.id}",
                                 )
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Short"))
+                            context.startActivity(
+                                Intent.createChooser(
+                                    intent,
+                                    context.getString(R.string.action_share_short),
+                                ),
+                            )
                         },
                         onOpen = { onOpenVideo(video.id) },
                     )
@@ -215,10 +222,14 @@ fun ShortsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(
+                            Icons.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = Color.White,
+                        )
                     }
                     Text(
-                        text = "Shorts",
+                        text = stringResource(R.string.shorts_title),
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
@@ -226,7 +237,11 @@ fun ShortsScreen(
                     IconButton(onClick = vm::toggleMute) {
                         Icon(
                             imageVector = if (ui.muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                            contentDescription = if (ui.muted) "Unmute" else "Mute",
+                            contentDescription = if (ui.muted) {
+                                stringResource(R.string.shorts_unmute)
+                            } else {
+                                stringResource(R.string.shorts_mute)
+                            },
                             tint = Color.White,
                         )
                     }
@@ -327,7 +342,11 @@ private fun ShortsPage(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = if (muted) "Tap to play · muted" else "Tap to play or pause",
+                    text = if (muted) {
+                        stringResource(R.string.shorts_tap_play_muted)
+                    } else {
+                        stringResource(R.string.shorts_tap_play)
+                    },
                     color = Color.White.copy(alpha = 0.55f),
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -340,8 +359,8 @@ private fun ShortsPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                ShortAction(Icons.Rounded.Share, "Share", onShare)
-                ShortAction(Icons.Rounded.OpenInNew, "Open", onOpen)
+                ShortAction(Icons.Rounded.Share, stringResource(R.string.action_share), onShare)
+                ShortAction(Icons.Rounded.OpenInNew, stringResource(R.string.action_open), onOpen)
             }
         }
     }

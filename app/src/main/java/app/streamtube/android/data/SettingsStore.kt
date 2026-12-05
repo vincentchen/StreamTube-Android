@@ -6,9 +6,19 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
+
+/** In-app language. [tag] is an IETF language tag, empty for "follow the system". */
+enum class AppLanguage(val tag: String) {
+    SYSTEM(""),
+    ENGLISH("en"),
+    SIMPLIFIED_CHINESE("zh-CN"),
+}
 
 data class Settings(
     val theme: ThemeMode = ThemeMode.DARK,
@@ -21,6 +31,26 @@ data class Settings(
 )
 
 class SettingsStore(private val context: Context) {
+
+    private val languagePrefs = context.getSharedPreferences(LANGUAGE_PREFS, Context.MODE_PRIVATE)
+
+    private val _language = MutableStateFlow(readLanguage())
+
+    /** The language chosen in Settings, applied by the activity's base context. */
+    val language: StateFlow<AppLanguage> = _language.asStateFlow()
+
+    /** Synchronous read, used from [android.app.Activity.attachBaseContext]. */
+    fun currentLanguage(): AppLanguage = readLanguage()
+
+    fun setLanguage(language: AppLanguage) {
+        languagePrefs.edit().putString(LANGUAGE_KEY, language.tag).apply()
+        _language.value = readLanguage()
+    }
+
+    private fun readLanguage(): AppLanguage {
+        val tag = languagePrefs.getString(LANGUAGE_KEY, "").orEmpty()
+        return AppLanguage.entries.firstOrNull { it.tag == tag } ?: AppLanguage.SYSTEM
+    }
 
     private object Keys {
         val THEME = stringPreferencesKey("settings_theme")
@@ -96,5 +126,10 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.AUTOPLAY] = next.autoplay
             prefs[Keys.QUALITY] = next.defaultQuality
         }
+    }
+
+    private companion object {
+        const val LANGUAGE_PREFS = "streamtube_language"
+        const val LANGUAGE_KEY = "language_tag"
     }
 }

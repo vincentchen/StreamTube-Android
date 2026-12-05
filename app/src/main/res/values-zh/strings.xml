@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StreamTube</string>
+
+    <!-- Bot check / LOGIN_REQUIRED error -->
+    <string name="bot_check_message">YouTube 要求此网络先登录。这是临时的 IP 限制，不是应用出错。请关闭 VPN 或代理、在 Wi-Fi 与移动数据之间切换，或稍等一会儿再重试。</string>
+
+    <!-- Navigation -->
+    <string name="menu_home">首页</string>
+    <string name="menu_watch">观看</string>
+    <string name="menu_shorts">短视频</string>
+    <string name="menu_channel">频道</string>
+    <string name="menu_subscriptions">订阅</string>
+    <string name="menu_library">媒体库</string>
+    <string name="menu_search">搜索</string>
+    <string name="menu_settings">设置</string>
+
+    <!-- Common actions -->
+    <string name="action_back">返回</string>
+    <string name="action_share">分享</string>
+    <string name="action_share_video">分享视频</string>
+    <string name="action_share_short">分享短视频</string>
+    <string name="action_save">保存</string>
+    <string name="action_saved">已保存</string>
+    <string name="action_open">打开</string>
+    <string name="action_done">完成</string>
+    <string name="action_retry">重试</string>
+    <string name="action_dismiss">忽略</string>
+    <string name="action_clear">清除</string>
+    <string name="action_show_more">展开</string>
+    <string name="action_show_less">收起</string>
+    <string name="action_load_more">加载更多</string>
+    <string name="state_loading">加载中…</string>
+    <string name="label_live">直播</string>
+    <string name="label_auto">自动</string>
+
+    <!-- Player -->
+    <string name="player_error">播放出错</string>
+    <string name="player_no_video">没有视频</string>
+    <string name="player_like">点赞</string>
+    <string name="player_download">下载</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_play">播放</string>
+    <string name="player_captions">字幕</string>
+    <string name="player_settings">播放设置</string>
+    <string name="player_pip">画中画</string>
+    <string name="player_exit_fullscreen">退出全屏</string>
+    <string name="player_fullscreen">全屏</string>
+    <string name="action_try_again">重试</string>
+
+    <!-- Home -->
+    <string name="home_error">出了点问题</string>
+    <string name="home_empty">此分类下暂无视频</string>
+    <string name="category_for_you">为你推荐</string>
+    <string name="category_music">音乐</string>
+    <string name="category_gaming">游戏</string>
+    <string name="category_technology">科技</string>
+    <string name="category_live">直播</string>
+    <string name="category_podcasts">播客</string>
+    <string name="category_movies">影视</string>
+
+    <!-- Search -->
+    <string name="search_hint">搜索 YouTube</string>
+    <string name="search_empty_message">查找视频和频道。试试话题、标题，或粘贴链接。</string>
+    <string name="search_recent">最近搜索</string>
+    <string name="search_clear">清除</string>
+    <string name="search_no_recent">暂无最近搜索</string>
+    <string name="search_filter_all">全部</string>
+    <string name="search_filter_videos">视频</string>
+    <string name="search_filter_channels">频道</string>
+    <string name="search_no_results">没有找到与“%1$s”匹配的结果，换个关键词试试。</string>
+    <string name="search_failed">搜索失败</string>
+    <string name="search_no_results_title">没有结果</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_google_account">Google 账号</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="settings_language">语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="settings_playback">播放</string>
+    <string name="settings_autoplay">自动播放下一集</string>
+    <string name="settings_autoplay_desc">当前视频结束后继续播放相关视频</string>
+    <string name="settings_quality">首选画质</string>
+    <string name="settings_quality_desc">播放器会选择不超过该高度的最佳视频流。</string>
+    <string name="settings_enhancements">增强功能</string>
+    <string name="settings_sponsorblock_desc">自动跳过赞助片段</string>
+    <string name="settings_dearrow">DeArrow</string>
+    <string name="settings_dearrow_desc">替换标题党和缩略图</string>
+    <string name="settings_ryd">Return YouTube Dislike</string>
+    <string name="settings_ryd_desc">显示社区的点踩数量</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">版本 0.1.0 · GPL-3.0-or-later</string>
+    <string name="settings_about_body">受 Stream-Tube-Desktop 启发的原生 Android 客户端。播放元数据来自 NewPipeExtractor，搜索使用 YouTube 公开的 InnerTube API。与 YouTube 无关联。</string>
+    <string name="settings_open_github">在 GitHub 上查看项目</string>
+    <string name="settings_sign_in_desc">登录 Google 以载入你的 YouTube 订阅。StreamTube 只申请只读权限，且不会保存你的密码。</string>
+    <string name="settings_signed_in_desc">只读访问你的 YouTube 订阅。令牌仅保存在本机，绝不上传。</string>
+    <string name="settings_sign_out">退出登录</string>
+
+    <!-- Subscriptions -->
+    <string name="subscriptions_title">订阅</string>
+    <string name="subscriptions_refresh">刷新 Google 订阅</string>
+    <string name="subscriptions_find_channels">查找频道</string>
+    <string name="subscriptions_your_channels">你的频道</string>
+    <string name="subscriptions_find">查找</string>
+    <string name="subscriptions_latest_uploads">最新上传</string>
+    <string name="subscriptions_empty">订阅一个频道，或导入你的 Google 订阅。</string>
+    <string name="subscriptions_readonly_note">只读访问你的 YouTube 订阅，不会发布或修改任何内容。</string>
+    <string name="subscriptions_importing">正在导入…</string>
+    <string name="subscriptions_import_all">全部导入到本地订阅</string>
+    <string name="subscriptions_sign_in_desc">登录后即可载入 YouTube 账号中的订阅。访问权限为只读。</string>
+    <string name="subscriptions_sign_in">使用 Google 登录</string>
+    <string name="subscriptions_google_account">Google 账号</string>
+    <string name="subscriptions_found_count">在 Google 账号中找到 %1$d 个订阅。</string>
+
+    <!-- Library -->
+    <string name="library_title">媒体库</string>
+    <string name="library_history">观看记录</string>
+    <string name="library_watch_later">稍后观看</string>
+    <string name="library_no_history">暂无观看记录</string>
+    <string name="library_no_history_desc">看过的视频会出现在这里，方便你接着上次的进度继续播放。</string>
+    <string name="library_browse_videos">浏览视频</string>
+    <string name="library_clear_history">清除记录</string>
+    <string name="library_remove_from_history">从观看记录中移除</string>
+    <string name="library_nothing_saved">暂无收藏</string>
+    <string name="library_nothing_saved_desc">在视频上点“保存”，它就会出现在这里。</string>
+    <string name="library_remove">移除</string>
+    <string name="library_video_count">%1$d 个视频</string>
+    <string name="library_saved_count">已保存 %1$d 个</string>
+
+    <!-- Channel -->
+    <string name="channel_title">频道</string>
+    <string name="channel_subscribed">已订阅</string>
+    <string name="channel_subscribe">订阅</string>
+    <string name="channel_empty">这里还没有内容</string>
+    <string name="channel_loaded_count">已加载 %1$d 个</string>
+
+    <!-- Watch -->
+    <string name="watch_title">观看</string>
+    <string name="watch_views">%1$s 次观看</string>
+    <string name="watch_likes">点赞</string>
+    <string name="watch_dislikes">点踩</string>
+    <string name="watch_description">简介</string>
+    <string name="watch_up_next">接下来播放</string>
+    <string name="watch_comments">评论</string>
+    <string name="watch_no_comments">暂无评论。</string>
+    <string name="watch_load_more_comments">加载更多评论</string>
+    <string name="watch_quality">画质</string>
+    <string name="watch_quality_auto_desc">视频画质将自动选择。</string>
+    <string name="watch_playback_speed">播放速度</string>
+
+    <!-- Shorts -->
+    <string name="shorts_title">短视频</string>
+    <string name="shorts_none">暂时没有短视频</string>
+    <string name="shorts_tap_play">点按以播放或暂停</string>
+    <string name="shorts_tap_play_muted">点按以播放 · 静音</string>
+    <string name="shorts_mute">静音</string>
+    <string name="shorts_unmute">取消静音</string>
+
+    <!-- Generic error messages -->
+    <string name="error_could_not_load_this_video">无法加载此视频</string>
+    <string name="error_could_not_load_this_short">无法播放此短视频</string>
+    <string name="error_no_playable_stream">未找到可播放的视频流</string>
+    <string name="error_no_shorts_found">未找到短视频</string>
+    <string name="error_no_shorts_right_now">暂时没有短视频</string>
+    <string name="error_could_not_load_shorts">无法加载短视频</string>
+    <string name="error_could_not_load_channel">无法加载此频道</string>
+    <string name="error_could_not_load_tab">无法加载此标签页</string>
+    <string name="error_could_not_load_feed">无法加载内容</string>
+    <string name="error_could_not_load_subscriptions">无法加载你的 Google 订阅</string>
+</resources>

@@ -27,8 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.streamtube.android.R
 import app.streamtube.android.data.HomeCategory
 import app.streamtube.android.data.YouTubeRepository
 import app.streamtube.android.ui.components.ErrorState
@@ -60,13 +62,19 @@ fun HomeScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
-            title = "StreamTube",
+            title = stringResource(R.string.app_name),
             actions = {
                 IconButton(onClick = onOpenSearch) {
-                    Icon(Icons.Rounded.Search, contentDescription = "Search")
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = stringResource(R.string.menu_search),
+                    )
                 }
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    Icon(
+                        Icons.Rounded.Settings,
+                        contentDescription = stringResource(R.string.menu_settings),
+                    )
                 }
             },
         )
@@ -80,7 +88,7 @@ fun HomeScreen(
                 FilterChip(
                     selected = ui.category == category,
                     onClick = { vm.select(category) },
-                    label = { Text(category.label) },
+                    label = { Text(stringResource(category.labelRes())) },
                 )
             }
         }
@@ -94,11 +102,11 @@ fun HomeScreen(
             when {
                 ui.loading && ui.videos.isEmpty() -> LoadingState()
                 ui.error != null && ui.videos.isEmpty() -> ErrorState(
-                    message = ui.error ?: "Something went wrong",
+                    message = ui.error ?: stringResource(R.string.home_error),
                     onRetry = vm::refresh,
                 )
                 ui.videos.isEmpty() -> ErrorState(
-                    message = "No videos found in this category",
+                    message = stringResource(R.string.home_empty),
                     onRetry = vm::refresh,
                 )
                 else -> LazyVerticalGrid(
@@ -139,4 +147,14 @@ fun HomeScreen(
             )
         }
     }
+}
+
+private fun HomeCategory.labelRes(): Int = when (this) {
+    HomeCategory.FOR_YOU -> R.string.category_for_you
+    HomeCategory.MUSIC -> R.string.category_music
+    HomeCategory.GAMING -> R.string.category_gaming
+    HomeCategory.TECHNOLOGY -> R.string.category_technology
+    HomeCategory.LIVE -> R.string.category_live
+    HomeCategory.PODCASTS -> R.string.category_podcasts
+    HomeCategory.MOVIES -> R.string.category_movies
 }

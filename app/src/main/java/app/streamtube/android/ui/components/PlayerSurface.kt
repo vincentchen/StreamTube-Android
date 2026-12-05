@@ -57,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.compose.ui.res.stringResource
+import app.streamtube.android.R
 import app.streamtube.android.data.VideoItem
 import app.streamtube.android.player.PlayerController
 import app.streamtube.android.util.formatDuration
@@ -144,7 +146,7 @@ fun VideoPlayer(
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Playback error", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.player_error), color = Color.White, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = error,
@@ -152,7 +154,7 @@ fun VideoPlayer(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { controller.clearError() }) { Text("Dismiss") }
+                TextButton(onClick = { controller.clearError() }) { Text(stringResource(R.string.action_dismiss)) }
             }
         }
 
@@ -176,7 +178,7 @@ fun VideoPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(onClick = onToggleFullscreen) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Exit fullscreen", tint = Color.White)
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.player_exit_fullscreen), tint = Color.White)
                         }
                         Text(
                             text = video?.title.orEmpty(),
@@ -210,7 +212,7 @@ fun VideoPlayer(
                             state.isPlaying -> Icons.Rounded.Pause
                             else -> Icons.Rounded.PlayArrow
                         },
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription = if (state.isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
                         tint = Color.White,
                         modifier = Modifier.size(40.dp),
                     )
@@ -267,7 +269,7 @@ fun VideoPlayer(
                         ) {
                             Icon(
                                 Icons.Rounded.Subtitles,
-                                contentDescription = "Captions",
+                                contentDescription = stringResource(R.string.player_captions),
                                 tint = if (state.subtitlesEnabled) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -276,13 +278,13 @@ fun VideoPlayer(
                             )
                         }
                         IconButton(onClick = onSettings) {
-                            Icon(Icons.Rounded.Settings, contentDescription = "Playback settings", tint = Color.White)
+                            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.player_settings), tint = Color.White)
                         }
                         if (onPip != null) {
                             IconButton(onClick = onPip) {
                                 Icon(
                                     Icons.Rounded.PictureInPictureAlt,
-                                    contentDescription = "Picture in picture",
+                                    contentDescription = stringResource(R.string.player_pip),
                                     tint = Color.White,
                                 )
                             }
@@ -294,7 +296,7 @@ fun VideoPlayer(
                                 } else {
                                     Icons.Rounded.Fullscreen
                                 },
-                                contentDescription = if (fullscreen) "Exit fullscreen" else "Fullscreen",
+                                contentDescription = if (fullscreen) stringResource(R.string.player_exit_fullscreen) else stringResource(R.string.player_fullscreen),
                                 tint = Color.White,
                             )
                         }
@@ -312,7 +314,7 @@ fun EmptyPlayer(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "No video",
+            text = stringResource(R.string.player_no_video),
             color = Color.White.copy(alpha = 0.6f),
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -332,11 +334,11 @@ fun PlaybackActionRow(
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TextButton(onClick = onLike) { Text("Like") }
-        TextButton(onClick = onSave) { Text("Save") }
-        TextButton(onClick = onShare) { Text("Share") }
+        TextButton(onClick = onLike) { Text(stringResource(R.string.player_like)) }
+        TextButton(onClick = onSave) { Text(stringResource(R.string.action_save)) }
+        TextButton(onClick = onShare) { Text(stringResource(R.string.action_share)) }
         if (onDownload != null) {
-            TextButton(onClick = onDownload) { Text("Download") }
+            TextButton(onClick = onDownload) { Text(stringResource(R.string.player_download)) }
         }
     }
 }

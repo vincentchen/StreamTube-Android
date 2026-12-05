@@ -1,6 +1,7 @@
 package app.streamtube.android
 
 import android.app.PictureInPictureParams
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -8,6 +9,7 @@ import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -39,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -47,6 +50,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import app.streamtube.android.R
 import app.streamtube.android.data.AppContainer
 import app.streamtube.android.data.ThemeMode
 import app.streamtube.android.ui.channel.ChannelScreen
@@ -61,11 +65,19 @@ import app.streamtube.android.ui.theme.StreamTubeTheme
 import app.streamtube.android.ui.watch.WatchScreen
 import app.streamtube.android.util.channelIdFromUrl
 import app.streamtube.android.util.videoIdFromUrl
+import app.streamtube.android.util.withAppLanguage
 
 class MainActivity : ComponentActivity() {
 
     private var deepLink by mutableStateOf<String?>(null)
     private lateinit var container: AppContainer
+
+    override fun attachBaseContext(newBase: Context) {
+        val language = runCatching {
+            (newBase.applicationContext as StreamTubeApp).container.settingsStore.currentLanguage()
+        }.getOrDefault(app.streamtube.android.data.AppLanguage.SYSTEM)
+        super.attachBaseContext(newBase.withAppLanguage(language))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,20 +145,20 @@ class MainActivity : ComponentActivity() {
 
 private data class TopDestination(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 )
 
 private val topDestinations = listOf(
-    TopDestination("home", "Home", Icons.Rounded.Home),
-    TopDestination("shorts", "Shorts", Icons.Rounded.PlayCircle),
-    TopDestination("subscriptions", "Subscriptions", Icons.Rounded.Subscriptions),
-    TopDestination("library", "Library", Icons.Rounded.VideoLibrary),
+    TopDestination("home", R.string.menu_home, Icons.Rounded.Home),
+    TopDestination("shorts", R.string.menu_shorts, Icons.Rounded.PlayCircle),
+    TopDestination("subscriptions", R.string.menu_subscriptions, Icons.Rounded.Subscriptions),
+    TopDestination("library", R.string.menu_library, Icons.Rounded.VideoLibrary),
 )
 
 private val tvDestinations = topDestinations + listOf(
-    TopDestination("search", "Search", Icons.Rounded.Search),
-    TopDestination("settings", "Settings", Icons.Rounded.Settings),
+    TopDestination("search", R.string.menu_search, Icons.Rounded.Search),
+    TopDestination("settings", R.string.menu_settings, Icons.Rounded.Settings),
 )
 
 @Composable
@@ -210,9 +222,9 @@ private fun StreamTubeRoot(
                             selected = currentRoute == destination.route,
                             onClick = { navigateTop(destination.route) },
                             icon = {
-                                Icon(destination.icon, contentDescription = destination.label)
+                                Icon(destination.icon, contentDescription = stringResource(destination.labelRes))
                             },
-                            label = { Text(destination.label) },
+                            label = { Text(stringResource(destination.labelRes)) },
                         )
                     }
                 }
@@ -266,9 +278,9 @@ private fun TvNavigationRail(currentRoute: String?, onNavigate: (String) -> Unit
                 selected = currentRoute == destination.route,
                 onClick = { onNavigate(destination.route) },
                 icon = {
-                    Icon(destination.icon, contentDescription = destination.label)
+                    Icon(destination.icon, contentDescription = stringResource(destination.labelRes))
                 },
-                label = { Text(destination.label) },
+                label = { Text(stringResource(destination.labelRes)) },
                 alwaysShowLabel = false,
             )
         }

@@ -37,10 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.streamtube.android.R
 import app.streamtube.android.data.AppContainer
 import app.streamtube.android.data.FeedEntry
 import app.streamtube.android.ui.isTelevision
@@ -77,10 +79,13 @@ fun ChannelScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
-            title = ui.details?.name ?: "Channel",
+            title = ui.details?.name ?: stringResource(R.string.channel_title),
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(
+                        Icons.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                    )
                 }
             },
         )
@@ -88,7 +93,7 @@ fun ChannelScreen(
         when {
             ui.loading && ui.details == null -> LoadingState()
             ui.error != null && ui.details == null -> ErrorState(
-                message = ui.error ?: "Could not load this channel",
+                message = ui.error ?: stringResource(R.string.error_could_not_load_channel),
                 onRetry = vm::load,
             )
             ui.details != null -> {
@@ -131,7 +136,7 @@ fun ChannelScreen(
                                     Text(
                                         text = listOf(
                                             details.subscribersText,
-                                            "${ui.items.size} loaded",
+                                            stringResource(R.string.channel_loaded_count, ui.items.size),
                                         ).filter { it.isNotBlank() }.joinToString(" · "),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -144,14 +149,14 @@ fun ChannelScreen(
                                     onClick = vm::toggleSubscription,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Subscribed")
+                                    Text(stringResource(R.string.channel_subscribed))
                                 }
                             } else {
                                 Button(
                                     onClick = vm::toggleSubscription,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Subscribe")
+                                    Text(stringResource(R.string.channel_subscribe))
                                 }
                             }
                             if (details.description.isNotBlank()) {
@@ -164,7 +169,13 @@ fun ChannelScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 TextButton(onClick = { descriptionExpanded = !descriptionExpanded }) {
-                                    Text(if (descriptionExpanded) "Show less" else "Show more")
+                                    Text(
+                                        if (descriptionExpanded) {
+                                            stringResource(R.string.action_show_less)
+                                        } else {
+                                            stringResource(R.string.action_show_more)
+                                        },
+                                    )
                                 }
                             }
                         }
@@ -198,7 +209,7 @@ fun ChannelScreen(
                         }
                         ui.items.isEmpty() -> item {
                             Text(
-                                text = ui.error ?: "Nothing here yet",
+                                text = ui.error ?: stringResource(R.string.channel_empty),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(16.dp),
@@ -231,7 +242,13 @@ fun ChannelScreen(
                                             onClick = vm::loadMore,
                                             enabled = !ui.loadingMore,
                                         ) {
-                                            Text(if (ui.loadingMore) "Loading…" else "Load more")
+                                            Text(
+                                                if (ui.loadingMore) {
+                                                    stringResource(R.string.state_loading)
+                                                } else {
+                                                    stringResource(R.string.action_load_more)
+                                                },
+                                            )
                                         }
                                     }
                                 }

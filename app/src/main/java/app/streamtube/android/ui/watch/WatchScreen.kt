@@ -64,12 +64,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.streamtube.android.R
 import app.streamtube.android.data.CommentItem
 import app.streamtube.android.data.StreamDetails
 import app.streamtube.android.data.VideoItem
@@ -155,10 +157,13 @@ fun WatchScreen(
     } else {
         Column(modifier = Modifier.fillMaxSize()) {
             StreamTopBar(
-                title = ui.displayTitle.ifBlank { "Watch" },
+                title = ui.displayTitle.ifBlank { stringResource(R.string.watch_title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
                     }
                 },
                 actions = {
@@ -168,9 +173,17 @@ fun WatchScreen(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, url)
                         }
-                        context.startActivity(Intent.createChooser(intent, "Share video"))
+                        context.startActivity(
+                            Intent.createChooser(
+                                intent,
+                                context.getString(R.string.action_share_video),
+                            ),
+                        )
                     }) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Share")
+                        Icon(
+                            Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.action_share),
+                        )
                     }
                 },
             )
@@ -178,7 +191,7 @@ fun WatchScreen(
             when {
                 ui.loading && ui.details == null -> LoadingState()
                 ui.error != null && ui.details == null -> ErrorState(
-                    message = ui.error ?: "Could not load this video",
+                    message = ui.error ?: stringResource(R.string.error_could_not_load_this_video),
                     onRetry = vm::load,
                 )
                 ui.details != null -> WatchContent(
@@ -287,7 +300,9 @@ private fun WatchContent(
                     Text(
                         text = listOf(
                             video.viewsText.ifBlank {
-                                ui.ryd?.views?.let { "${formatCount(it)} views" }.orEmpty()
+                                ui.ryd?.views?.let {
+                                    stringResource(R.string.watch_views, formatCount(it))
+                                }.orEmpty()
                             },
                             video.publishedText,
                         ).filter { it.isNotBlank() }.joinToString(" · "),
@@ -297,7 +312,7 @@ private fun WatchContent(
                     if (video.isLive) {
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "LIVE",
+                            text = stringResource(R.string.label_live),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -319,16 +334,29 @@ private fun WatchContent(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, video.watchUrl)
                         }
-                        context.startActivity(Intent.createChooser(intent, "Share video"))
+                        context.startActivity(
+                            Intent.createChooser(
+                                intent,
+                                context.getString(R.string.action_share_video),
+                            ),
+                        )
                     },
-                    label = { Text("Share") },
+                    label = { Text(stringResource(R.string.action_share)) },
                     leadingIcon = {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     },
                 )
                 AssistChip(
                     onClick = onToggleSave,
-                    label = { Text(if (ui.saved) "Saved" else "Save") },
+                    label = {
+                        Text(
+                            if (ui.saved) {
+                                stringResource(R.string.action_saved)
+                            } else {
+                                stringResource(R.string.action_save)
+                            },
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = if (ui.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -345,7 +373,7 @@ private fun WatchContent(
                             )
                         }
                     },
-                    label = { Text("Open") },
+                    label = { Text(stringResource(R.string.action_open)) },
                     leadingIcon = {
                         Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     },
@@ -360,7 +388,7 @@ private fun WatchContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Rounded.ThumbUp,
-                            contentDescription = "Likes",
+                            contentDescription = stringResource(R.string.watch_likes),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -385,7 +413,7 @@ private fun WatchContent(
                         Spacer(Modifier.width(4.dp))
                         Icon(
                             Icons.Rounded.ThumbDown,
-                            contentDescription = "Dislikes",
+                            contentDescription = stringResource(R.string.watch_dislikes),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -433,7 +461,7 @@ private fun WatchContent(
                         .padding(12.dp),
                 ) {
                     Text(
-                        text = "Description",
+                        text = stringResource(R.string.watch_description),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(Modifier.height(4.dp))
@@ -446,7 +474,11 @@ private fun WatchContent(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = if (descriptionExpanded) "Show less" else "Show more",
+                        text = if (descriptionExpanded) {
+                            stringResource(R.string.action_show_less)
+                        } else {
+                            stringResource(R.string.action_show_more)
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clickable { onToggleDescription() },
@@ -456,7 +488,7 @@ private fun WatchContent(
         }
 
         if (details.related.isNotEmpty()) {
-            item { SectionHeader("Up next") }
+            item { SectionHeader(stringResource(R.string.watch_up_next)) }
             items(details.related, key = { it.id }) { related ->
                 VideoRow(video = related, onClick = { onOpenVideo(related.id) })
             }
@@ -464,7 +496,8 @@ private fun WatchContent(
 
         item {
             SectionHeader(
-                title = "Comments" + if (ui.comments.isNotEmpty()) " · ${ui.comments.size}" else "",
+                title = stringResource(R.string.watch_comments) +
+                    if (ui.comments.isNotEmpty()) " · ${ui.comments.size}" else "",
             )
         }
 
@@ -489,7 +522,7 @@ private fun WatchContent(
             }
             ui.comments.isEmpty() -> item {
                 Text(
-                    text = "No comments yet.",
+                    text = stringResource(R.string.watch_no_comments),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -511,7 +544,13 @@ private fun WatchContent(
                                 onClick = onLoadMoreComments,
                                 enabled = !ui.commentsLoading,
                             ) {
-                                Text(if (ui.commentsLoading) "Loading…" else "Load more comments")
+                                Text(
+                                    if (ui.commentsLoading) {
+                                        stringResource(R.string.state_loading)
+                                    } else {
+                                        stringResource(R.string.watch_load_more_comments)
+                                    },
+                                )
                             }
                         }
                     }
@@ -528,7 +567,10 @@ private fun WatchContent(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                Text(text = "Description", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.watch_description),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = details.description,
@@ -623,11 +665,14 @@ private fun PlaybackSettingsSheet(
         .distinct()
         .sortedDescending()
     Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text(text = "Quality", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.watch_quality),
+            style = MaterialTheme.typography.titleMedium,
+        )
         Spacer(Modifier.height(8.dp))
         if (heights.isEmpty()) {
             Text(
-                text = "Stream quality is selected automatically.",
+                text = stringResource(R.string.watch_quality_auto_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -646,13 +691,16 @@ private fun PlaybackSettingsSheet(
                 FilterChip(
                     selected = selectedQuality == 0,
                     onClick = { onQuality(0) },
-                    label = { Text("Auto") },
+                    label = { Text(stringResource(R.string.label_auto)) },
                 )
             }
         }
 
         Spacer(Modifier.height(18.dp))
-        Text(text = "Playback speed", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.watch_playback_speed),
+            style = MaterialTheme.typography.titleMedium,
+        )
         Spacer(Modifier.height(8.dp))
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -668,7 +716,7 @@ private fun PlaybackSettingsSheet(
         }
         Spacer(Modifier.height(20.dp))
         Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-            Text("Done")
+            Text(stringResource(R.string.action_done))
         }
         Spacer(Modifier.height(24.dp))
     }

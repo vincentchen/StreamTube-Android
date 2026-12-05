@@ -30,9 +30,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.streamtube.android.R
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 
@@ -93,7 +95,7 @@ fun ErrorState(
         )
         if (onRetry != null) {
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onRetry) { Text("Try again") }
+            Button(onClick = onRetry) { Text(stringResource(R.string.action_try_again)) }
         }
     }
 }

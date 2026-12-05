@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,16 +40,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.streamtube.android.R
 import app.streamtube.android.data.AppContainer
+import app.streamtube.android.data.AppLanguage
 import app.streamtube.android.data.SponsorCategories
 import app.streamtube.android.data.ThemeMode
 import app.streamtube.android.ui.AppViewModelFactory
 import app.streamtube.android.ui.components.NetworkImage
 import app.streamtube.android.ui.components.StreamTopBar
+import app.streamtube.android.util.findActivity
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -61,31 +65,38 @@ fun SettingsScreen(
         factory = AppViewModelFactory { SettingsViewModel(container) },
     )
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val language by container.settingsStore.language.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
-            title = "Settings",
+            title = stringResource(R.string.settings_title),
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(
+                        Icons.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                    )
                 }
             },
         )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 32.dp),
+            contentPadding = PaddingValues(bottom = 32.dp),
         ) {
-            item { SectionTitle("Google account") }
+            item { SectionTitle(stringResource(R.string.settings_google_account)) }
             item { GoogleAccountSection(container) }
             item { Spacer(Modifier.height(14.dp)) }
             item { HorizontalDivider() }
 
-            item { SectionTitle("Appearance") }
+            item { SectionTitle(stringResource(R.string.settings_appearance)) }
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text("Theme", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.settings_theme),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeMode.entries.forEach { mode ->
@@ -95,9 +106,42 @@ fun SettingsScreen(
                                 label = {
                                     Text(
                                         when (mode) {
-                                            ThemeMode.SYSTEM -> "System"
-                                            ThemeMode.DARK -> "Dark"
-                                            ThemeMode.LIGHT -> "Light"
+                                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                                        },
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        stringResource(R.string.settings_language),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppLanguage.entries.forEach { option ->
+                            FilterChip(
+                                selected = language == option,
+                                onClick = {
+                                    if (language != option) {
+                                        vm.setLanguage(option)
+                                        // Rebuild the activity so the new locale applies everywhere.
+                                        context.findActivity()?.recreate()
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        when (option) {
+                                            AppLanguage.SYSTEM ->
+                                                stringResource(R.string.language_system)
+                                            AppLanguage.ENGLISH ->
+                                                stringResource(R.string.language_english)
+                                            AppLanguage.SIMPLIFIED_CHINESE ->
+                                                stringResource(R.string.language_chinese)
                                         },
                                     )
                                 },
@@ -109,20 +153,23 @@ fun SettingsScreen(
 
             item { Spacer(Modifier.height(14.dp)) }
             item { HorizontalDivider() }
-            item { SectionTitle("Playback") }
+            item { SectionTitle(stringResource(R.string.settings_playback)) }
             item {
                 SwitchRow(
-                    title = "Autoplay next video",
-                    subtitle = "Continue with a related video when one ends",
+                    title = stringResource(R.string.settings_autoplay),
+                    subtitle = stringResource(R.string.settings_autoplay_desc),
                     checked = settings.autoplay,
                     onCheckedChange = vm::setAutoplay,
                 )
             }
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text("Preferred quality", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = "The player picks the best stream at or below this height.",
+                        stringResource(R.string.settings_quality),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_quality_desc),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -141,11 +188,11 @@ fun SettingsScreen(
 
             item { Spacer(Modifier.height(14.dp)) }
             item { HorizontalDivider() }
-            item { SectionTitle("Enhancements") }
+            item { SectionTitle(stringResource(R.string.settings_enhancements)) }
             item {
                 SwitchRow(
                     title = "SponsorBlock",
-                    subtitle = "Skip sponsor segments automatically",
+                    subtitle = stringResource(R.string.settings_sponsorblock_desc),
                     checked = settings.sponsorBlock,
                     onCheckedChange = vm::setSponsorBlock,
                 )
@@ -170,16 +217,16 @@ fun SettingsScreen(
             }
             item {
                 SwitchRow(
-                    title = "DeArrow",
-                    subtitle = "Replace clickbait titles and thumbnails",
+                    title = stringResource(R.string.settings_dearrow),
+                    subtitle = stringResource(R.string.settings_dearrow_desc),
                     checked = settings.deArrow,
                     onCheckedChange = vm::setDeArrow,
                 )
             }
             item {
                 SwitchRow(
-                    title = "Return YouTube Dislike",
-                    subtitle = "Show community dislike counts",
+                    title = stringResource(R.string.settings_ryd),
+                    subtitle = stringResource(R.string.settings_ryd_desc),
                     checked = settings.ryd,
                     onCheckedChange = vm::setRyd,
                 )
@@ -187,26 +234,27 @@ fun SettingsScreen(
 
             item { Spacer(Modifier.height(14.dp)) }
             item { HorizontalDivider() }
-            item { SectionTitle("About") }
+            item { SectionTitle(stringResource(R.string.settings_about)) }
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text("StreamTube for Android", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = "Version 0.1.0 · GPL-3.0-or-later",
+                        "StreamTube for Android",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_version),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "A native Android client inspired by Stream-Tube-Desktop. " +
-                            "Playback metadata comes from NewPipeExtractor; search uses YouTube's " +
-                            "public InnerTube API. Not affiliated with YouTube.",
+                        text = stringResource(R.string.settings_about_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "Open the project on GitHub",
+                        text = stringResource(R.string.settings_open_github),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clickable {
@@ -276,8 +324,7 @@ private fun GoogleAccountSection(container: AppContainer) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         if (auth.user == null) {
             Text(
-                text = "Sign in with Google to load your YouTube subscriptions. " +
-                    "StreamTube asks only for read-only access and never stores your password.",
+                text = stringResource(R.string.settings_sign_in_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -292,7 +339,7 @@ private fun GoogleAccountSection(container: AppContainer) {
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text("Sign in with Google")
+                    Text(stringResource(R.string.subscriptions_sign_in))
                 }
             }
         } else {
@@ -338,14 +385,13 @@ private fun GoogleAccountSection(container: AppContainer) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Read-only access to your YouTube subscriptions. " +
-                    "Your token stays on this device and is never uploaded.",
+                text = stringResource(R.string.settings_signed_in_desc),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { container.googleAuth.signOut() }) {
-                Text("Sign out")
+                Text(stringResource(R.string.settings_sign_out))
             }
         }
 
@@ -356,7 +402,9 @@ private fun GoogleAccountSection(container: AppContainer) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
             )
-            TextButton(onClick = { container.googleAuth.clearError() }) { Text("Dismiss") }
+            TextButton(onClick = { container.googleAuth.clearError() }) {
+                Text(stringResource(R.string.action_dismiss))
+            }
         }
     }
 }

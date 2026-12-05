@@ -3,6 +3,7 @@ package app.streamtube.android.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.streamtube.android.data.AppContainer
+import app.streamtube.android.data.AppLanguage
 import app.streamtube.android.data.Settings
 import app.streamtube.android.data.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +18,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setTheme(mode: ThemeMode) {
         viewModelScope.launch { container.settingsStore.setTheme(mode) }
+    }
+
+    /** Writes synchronously so the caller can recreate the activity right away. */
+    fun setLanguage(language: AppLanguage) {
+        container.settingsStore.setLanguage(language)
     }
 
     fun setSponsorBlock(enabled: Boolean) {

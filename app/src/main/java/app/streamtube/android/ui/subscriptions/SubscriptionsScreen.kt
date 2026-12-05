@@ -43,10 +43,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.streamtube.android.data.AppContainer
+import app.streamtube.android.R
 import app.streamtube.android.data.ChannelItem
 import app.streamtube.android.ui.AppViewModelFactory
 import app.streamtube.android.ui.components.LoadingState
@@ -76,15 +78,21 @@ fun SubscriptionsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StreamTopBar(
-            title = "Subscriptions",
+            title = stringResource(R.string.subscriptions_title),
             actions = {
                 if (ui.googleUser != null) {
                     IconButton(onClick = vm::refreshAccount) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh Google subscriptions")
+                        Icon(
+                            Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.subscriptions_refresh),
+                        )
                     }
                 }
                 IconButton(onClick = onOpenSearch) {
-                    Icon(Icons.Rounded.Search, contentDescription = "Find channels")
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = stringResource(R.string.subscriptions_find_channels),
+                    )
                 }
             },
         )
@@ -128,8 +136,8 @@ fun SubscriptionsScreen(
                     if (ui.channels.isNotEmpty()) {
                         item {
                             SectionHeader(
-                                title = "Your channels",
-                                actionLabel = "Find",
+                                title = stringResource(R.string.subscriptions_your_channels),
+                                actionLabel = stringResource(R.string.subscriptions_find),
                                 onAction = onOpenSearch,
                             )
                         }
@@ -170,7 +178,7 @@ fun SubscriptionsScreen(
                         }
                     }
 
-                    item { SectionHeader("Latest uploads") }
+                    item { SectionHeader(stringResource(R.string.subscriptions_latest_uploads)) }
 
                     if (ui.videos.isEmpty()) {
                         item {
@@ -187,14 +195,14 @@ fun SubscriptionsScreen(
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    text = ui.error ?: "Subscribe to a channel or import your Google subscriptions.",
+                                    text = ui.error ?: stringResource(R.string.subscriptions_empty),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 OutlinedButton(onClick = onOpenSearch) {
-                                    Text("Find channels")
+                                    Text(stringResource(R.string.subscriptions_find_channels))
                                 }
                             }
                         }
@@ -256,7 +264,7 @@ private fun GoogleAccountCard(
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = name.ifBlank { "Google account" },
+                    text = name.ifBlank { stringResource(R.string.subscriptions_google_account) },
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -277,9 +285,9 @@ private fun GoogleAccountCard(
         Spacer(Modifier.height(8.dp))
         Text(
             text = if (channels.isEmpty()) {
-                "Read-only access to your YouTube subscriptions. Nothing is posted or changed."
+                stringResource(R.string.subscriptions_readonly_note)
             } else {
-                "${channels.size} subscriptions found on your Google account."
+                stringResource(R.string.subscriptions_found_count, channels.size)
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -292,7 +300,7 @@ private fun GoogleAccountCard(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
             )
-            TextButton(onClick = onRetry) { Text("Retry") }
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
 
         if (channels.isNotEmpty()) {
@@ -328,7 +336,13 @@ private fun GoogleAccountCard(
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onImport, enabled = !importing) {
-                Text(if (importing) "Importing…" else "Import all to local subscriptions")
+                Text(
+                    if (importing) {
+                        stringResource(R.string.subscriptions_importing)
+                    } else {
+                        stringResource(R.string.subscriptions_import_all)
+                    },
+                )
             }
         }
     }
@@ -348,20 +362,25 @@ private fun SignInPrompt(
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(14.dp),
     ) {
-        Text("Google account", style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.subscriptions_google_account),
+            style = MaterialTheme.typography.titleSmall,
+        )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Sign in to load the subscriptions from your YouTube account. Access is read-only.",
+            text = stringResource(R.string.subscriptions_sign_in_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = onSignIn, enabled = !busy) {
-                Text("Sign in with Google")
+                Text(stringResource(R.string.subscriptions_sign_in))
             }
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onOpenSettings) { Text("Settings") }
+            TextButton(onClick = onOpenSettings) {
+                Text(stringResource(R.string.menu_settings))
+            }
         }
     }
 }
