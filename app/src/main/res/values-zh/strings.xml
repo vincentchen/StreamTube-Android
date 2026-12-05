@@ -77,7 +77,14 @@
     <string name="settings_title">设置</string>
     <string name="settings_google_account">Google 账号</string>
     <string name="settings_youtube_login">YouTube 播放登录</string>
-    <string name="settings_youtube_login_desc">粘贴已登录 YouTube 的浏览器 Cookie。它会让播放请求带上登录态，避开游客机器人检查，对不少 VPN IP 也有效。Cookie 只保存在本机。</string>
+    <string name="settings_youtube_login_desc">可直接在本应用内登录 YouTube，或粘贴已登录浏览器的 Cookie。播放请求会带上你的账号而不是游客流量，能避开不少 VPN 触发的机器人检查。会话只保存在本机。</string>
+    <string name="youtube_login_in_app">用 Google 登录</string>
+    <string name="youtube_login_title">登录 YouTube</string>
+    <string name="youtube_login_waiting">请在此窗口登录 YouTube，登录完成后应用会自动读取会话。</string>
+    <string name="youtube_login_success">已登录，正在关闭…</string>
+    <string name="youtube_login_failed">还没有找到 YouTube 会话。请先完成登录，再点“完成”。</string>
+    <string name="youtube_login_finish">完成</string>
+    <string name="action_close">关闭</string>
     <string name="youtube_cookie_import">导入 Cookie</string>
     <string name="youtube_cookie_update">更新 Cookie</string>
     <string name="youtube_cookie_imported">已导入 YouTube Cookie</string>

@@ -77,7 +77,14 @@
     <string name="settings_title">Settings</string>
     <string name="settings_google_account">Google account</string>
     <string name="settings_youtube_login">YouTube playback login</string>
-    <string name="settings_youtube_login_desc">Paste the cookies of a browser where you are signed in to YouTube. They authenticate playback requests and avoid guest bot checks, including on many VPN IPs. Cookies stay on this device.</string>
+    <string name="settings_youtube_login_desc">Sign in to YouTube inside this app, or paste the cookies of a browser where you are signed in. Playback then carries your account instead of guest traffic, which avoids many VPN bot checks. The session stays on this device.</string>
+    <string name="youtube_login_in_app">Sign in with Google</string>
+    <string name="youtube_login_title">YouTube sign-in</string>
+    <string name="youtube_login_waiting">Sign in to YouTube in this window. The app reads the session as soon as you are done.</string>
+    <string name="youtube_login_success">Signed in. Closing…</string>
+    <string name="youtube_login_failed">No YouTube session found yet. Finish signing in, then tap Done.</string>
+    <string name="youtube_login_finish">Done</string>
+    <string name="action_close">Close</string>
     <string name="youtube_cookie_import">Import cookies</string>
     <string name="youtube_cookie_update">Update cookies</string>
     <string name="youtube_cookie_imported">YouTube cookies imported</string>

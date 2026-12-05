@@ -419,10 +419,12 @@ private fun GoogleAccountSection(container: AppContainer) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun YouTubePlaybackSection(container: AppContainer) {
     val cookie by container.youTubeCookieStore.cookie.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf(false) }
+    var signingIn by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
 
@@ -433,38 +435,54 @@ private fun YouTubePlaybackSection(container: AppContainer) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
-        if (cookie == null) {
-            Button(
-                onClick = {
-                    draft = ""
-                    invalid = false
-                    editing = true
-                },
-            ) {
-                Text(stringResource(R.string.youtube_cookie_import))
-            }
-        } else {
+        if (cookie != null) {
             Text(
                 text = stringResource(R.string.youtube_cookie_imported),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        draft = cookie.orEmpty()
-                        invalid = false
-                        editing = true
-                    },
-                ) {
-                    Text(stringResource(R.string.youtube_cookie_update))
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (cookie == null) {
+                Button(onClick = { signingIn = true }) {
+                    Text(stringResource(R.string.youtube_login_in_app))
                 }
+            } else {
+                OutlinedButton(onClick = { signingIn = true }) {
+                    Text(stringResource(R.string.youtube_login_in_app))
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    draft = cookie.orEmpty()
+                    invalid = false
+                    editing = true
+                },
+            ) {
+                Text(
+                    stringResource(
+                        if (cookie == null) {
+                            R.string.youtube_cookie_import
+                        } else {
+                            R.string.youtube_cookie_update
+                        },
+                    ),
+                )
+            }
+            if (cookie != null) {
                 TextButton(onClick = container.youTubeCookieStore::clear) {
                     Text(stringResource(R.string.youtube_cookie_clear))
                 }
             }
         }
+    }
+
+    if (signingIn) {
+        YouTubeLoginDialog(
+            saveCookies = container.youTubeCookieStore::save,
+            onDismiss = { signingIn = false },
+        )
     }
 
     if (editing) {

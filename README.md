@@ -104,12 +104,19 @@ YouTube ties this check to the network address, not to the app. It commonly
 appears on VPNs, proxies, datacenter IPs and after a burst of requests, and it
 is usually temporary.
 
+- Sign in to YouTube in Settings → **YouTube playback login**. Playback then
+  carries your account instead of guest traffic, which is what gets around most
+  of these checks. You can sign in inside the app, or paste the cookies of a
+  browser where you are signed in.
 - Turn off any VPN or proxy and retry.
 - Switch between Wi-Fi and mobile data.
 - Stop retrying for a while; repeated attempts can keep the block active.
-- The extractor used here (NewPipeExtractor 0.27.1) has poToken support
-  disabled, so the app cannot bypass this check anonymously. Playback works
-  again once YouTube stops challenging the network.
+- The app sends Web `poToken`s minted by NewPipeExtractor's BotGuard
+  implementation, which helps but cannot fix an address YouTube has blocked.
+
+No client can bypass an IP-level block anonymously — SmartTube has the same
+limit and its users also switch VPN endpoints. Signing in and changing the
+exit IP are the two levers that actually work.
 
 ## Status
 
