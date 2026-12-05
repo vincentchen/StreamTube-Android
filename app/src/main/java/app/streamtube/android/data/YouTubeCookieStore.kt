@@ -26,6 +26,7 @@ class YouTubeCookieStore(context: Context) {
     /** Returns false when the pasted value has no cookies or cannot authenticate playback. */
     fun save(raw: String): Boolean {
         val normalized = YouTubeCookies.normalize(raw) ?: return false
+        if (YouTubeCookies.sapisidHash(normalized) == null) return false
         prefs.edit().putString(KEY, normalized).apply()
         _cookie.value = normalized
         return true

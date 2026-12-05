@@ -83,7 +83,7 @@
     <string name="youtube_cookie_imported">已导入 YouTube Cookie</string>
     <string name="youtube_cookie_clear">清除</string>
     <string name="youtube_cookie_help">在已登录 YouTube 的浏览器中打开开发者工具 → 网络，选一个 youtube.com 请求，复制它的 Cookie 请求头并完整粘贴到这里。通常以 SID= 或 HSID= 开头。</string>
-    <string name="youtube_cookie_invalid">这不像一个 Cookie 请求头，至少需要一个 name=value。</string>
+    <string name="youtube_cookie_invalid">这个 Cookie 请求头不能用于 YouTube 登录。请从已登录的浏览器复制完整请求头，其中必须包含 SAPISID 或 __Secure-3PAPISID。</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_theme">主题</string>
     <string name="theme_system">跟随系统</string>

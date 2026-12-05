@@ -37,7 +37,10 @@ class YouTubeCookiesTest {
             "__Secure-3PAPISID=abc123",
             timestampSeconds = 1700000000,
         )
-        assertEquals("SAPISIDHASH 1700000000_9e5071f149fc514366f78b22d1a169786d40ed32", header)
+        assertEquals(
+            "__Secure-3PAPISIDHASH 1700000000_9e5071f149fc514366f78b22d1a169786d40ed32",
+            header,
+        )
     }
 
     @Test

@@ -41,13 +41,17 @@ object YouTubeCookies {
      * Returns null when the cookie has no SAPISID (the session is not usable for playback).
      */
     fun sapisidHash(cookie: String, timestampSeconds: Long = System.currentTimeMillis() / 1000): String? {
-        val sapisid = value(cookie, "SAPISID")
-            ?: value(cookie, "__Secure-3PAPISID")
-            ?: return null
+        val (name, header) = when {
+            value(cookie, "SAPISID") != null -> "SAPISID" to "SAPISIDHASH"
+            value(cookie, "__Secure-3PAPISID") != null ->
+                "__Secure-3PAPISID" to "__Secure-3PAPISIDHASH"
+            else -> return null
+        }
+        val secret = value(cookie, name) ?: return null
         val digest = MessageDigest.getInstance("SHA-1")
-            .digest("$timestampSeconds $sapisid $ORIGIN".toByteArray(Charsets.UTF_8))
+            .digest("$timestampSeconds $secret $ORIGIN".toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
-        return "SAPISIDHASH ${timestampSeconds}_$digest"
+        return "$header ${timestampSeconds}_$digest"
     }
 
     fun isYouTubeHost(host: String?): Boolean {
