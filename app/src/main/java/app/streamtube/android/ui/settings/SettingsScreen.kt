@@ -451,9 +451,9 @@ private fun YouTubePlaybackSection(container: AppContainer) {
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = if (cookieValid) {
-                    MaterialTheme.colorScheme.primary
+                    androidx.compose.ui.graphics.Color(0xFF4CAF50)
                 } else {
-                    MaterialTheme.colorScheme.error
+                    androidx.compose.ui.graphics.Color(0xFFF44336)
                 },
                 modifier = Modifier.padding(start = 4.dp),
             )
