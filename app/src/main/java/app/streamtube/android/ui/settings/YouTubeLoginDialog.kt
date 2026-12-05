@@ -136,6 +136,42 @@ fun YouTubeLoginDialog(
     }
 }
 
+/** Simple ad-blocking JavaScript for YouTube sign-in page. */
+private const val AD_BLOCKING_JS =
+    """
+        (function() {
+            // Hide Google sidebar ads
+            const selectors = [
+                '.gads',
+                '[data-google-query-id]',
+                '.sponsored',
+                '#categories',
+                'ins.adsbygoogle',
+                '.html5-ads',
+                'div[id^="google_"]',
+                'div[class*="ads"]'
+            ];
+            selectors.forEach(sel => {
+                const elements = document.querySelectorAll(sel);
+                elements.forEach(el => {
+                    el.style.display = 'none';
+                    el.style.visibility = 'hidden';
+                });
+            });
+            // Hide YouTube sidebar recommendations that look like ads
+            const recSelectors = [
+                '.ytd-compact-video-renderer',
+                '.ytd-rich-item-renderer'
+            ];
+            recSelectors.forEach(sel => {
+                const elements = document.querySelectorAll(sel);
+                elements.forEach(el => {
+                    el.style.display = 'none';
+                });
+            });
+        })();
+    """;
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun SignInWebView(
@@ -190,6 +226,8 @@ private fun SignInWebView(
                         if (url?.startsWith("http") == true) {
                             // Cookie writes can land a moment after the page reports finished.
                             view.postDelayed({ currentOnPageLoaded() }, 600)
+                            // Inject ad-blocking script after page load
+                            webView?.loadUrl("javascript:$AD_BLOCKING_JS")
                         }
                     }
                 }
