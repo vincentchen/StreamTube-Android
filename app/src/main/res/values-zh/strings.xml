@@ -3,7 +3,7 @@
     <string name="app_name">StreamTube</string>
 
     <!-- Bot check / LOGIN_REQUIRED error -->
-    <string name="bot_check_message">YouTube 要求此网络先登录。这是临时的 IP 限制，不是应用出错。请关闭 VPN 或代理、在 Wi-Fi 与移动数据之间切换，或稍等一会儿再重试。</string>
+    <string name="bot_check_message">YouTube 要求此网络先登录。这是临时的 IP 限制，不是应用出错。请在设置中导入 YouTube Cookie，或关闭 VPN/代理、在 Wi-Fi 与移动数据之间切换，或稍等一会儿再重试。</string>
 
     <!-- Navigation -->
     <string name="menu_home">首页</string>
@@ -24,6 +24,7 @@
     <string name="action_saved">已保存</string>
     <string name="action_open">打开</string>
     <string name="action_done">完成</string>
+    <string name="action_cancel">取消</string>
     <string name="action_retry">重试</string>
     <string name="action_dismiss">忽略</string>
     <string name="action_clear">清除</string>
@@ -75,6 +76,14 @@
     <!-- Settings -->
     <string name="settings_title">设置</string>
     <string name="settings_google_account">Google 账号</string>
+    <string name="settings_youtube_login">YouTube 播放登录</string>
+    <string name="settings_youtube_login_desc">粘贴已登录 YouTube 的浏览器 Cookie。它会让播放请求带上登录态，避开游客机器人检查，对不少 VPN IP 也有效。Cookie 只保存在本机。</string>
+    <string name="youtube_cookie_import">导入 Cookie</string>
+    <string name="youtube_cookie_update">更新 Cookie</string>
+    <string name="youtube_cookie_imported">已导入 YouTube Cookie</string>
+    <string name="youtube_cookie_clear">清除</string>
+    <string name="youtube_cookie_help">在已登录 YouTube 的浏览器中打开开发者工具 → 网络，选一个 youtube.com 请求，复制它的 Cookie 请求头并完整粘贴到这里。通常以 SID= 或 HSID= 开头。</string>
+    <string name="youtube_cookie_invalid">这不像一个 Cookie 请求头，至少需要一个 name=value。</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_theme">主题</string>
     <string name="theme_system">跟随系统</string>

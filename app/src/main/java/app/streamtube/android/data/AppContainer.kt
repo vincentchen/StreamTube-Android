@@ -23,7 +23,9 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .build()
 
-    private val downloader = NewPipeDownloader(okHttp)
+    val youTubeCookieStore = YouTubeCookieStore(appContext)
+
+    private val downloader = NewPipeDownloader(okHttp, youTubeCookieStore)
 
     init {
         NewPipe.init(downloader)

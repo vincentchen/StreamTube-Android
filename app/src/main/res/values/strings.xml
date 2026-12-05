@@ -3,7 +3,7 @@
     <string name="app_name">StreamTube</string>
 
     <!-- Bot check / LOGIN_REQUIRED error -->
-    <string name="bot_check_message">YouTube is asking this network to sign in. That is a temporary IP block, not an app error. Turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.</string>
+    <string name="bot_check_message">YouTube is asking this network to sign in. That is a temporary IP block, not an app error. Import your YouTube cookies in Settings, turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.</string>
 
     <!-- Navigation -->
     <string name="menu_home">Home</string>
@@ -24,6 +24,7 @@
     <string name="action_saved">Saved</string>
     <string name="action_open">Open</string>
     <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_clear">Clear</string>
@@ -75,6 +76,14 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_google_account">Google account</string>
+    <string name="settings_youtube_login">YouTube playback login</string>
+    <string name="settings_youtube_login_desc">Paste the cookies of a browser where you are signed in to YouTube. They authenticate playback requests and avoid guest bot checks, including on many VPN IPs. Cookies stay on this device.</string>
+    <string name="youtube_cookie_import">Import cookies</string>
+    <string name="youtube_cookie_update">Update cookies</string>
+    <string name="youtube_cookie_imported">YouTube cookies imported</string>
+    <string name="youtube_cookie_clear">Clear</string>
+    <string name="youtube_cookie_help">In a browser signed in to YouTube, open DevTools → Network, select a youtube.com request and copy its Cookie request header. Paste the whole header here. It usually starts with SID= or HSID=.</string>
+    <string name="youtube_cookie_invalid">That does not look like a Cookie header. It needs at least one name=value pair.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">System</string>

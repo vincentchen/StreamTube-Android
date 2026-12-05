@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -31,11 +32,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +92,11 @@ fun SettingsScreen(
         ) {
             item { SectionTitle(stringResource(R.string.settings_google_account)) }
             item { GoogleAccountSection(container) }
+            item { Spacer(Modifier.height(14.dp)) }
+            item { HorizontalDivider() }
+
+            item { SectionTitle(stringResource(R.string.settings_youtube_login)) }
+            item { YouTubePlaybackSection(container) }
             item { Spacer(Modifier.height(14.dp)) }
             item { HorizontalDivider() }
 
@@ -406,5 +416,108 @@ private fun GoogleAccountSection(container: AppContainer) {
                 Text(stringResource(R.string.action_dismiss))
             }
         }
+    }
+}
+
+@Composable
+private fun YouTubePlaybackSection(container: AppContainer) {
+    val cookie by container.youTubeCookieStore.cookie.collectAsStateWithLifecycle()
+    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(
+            text = stringResource(R.string.settings_youtube_login_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        if (cookie == null) {
+            Button(
+                onClick = {
+                    draft = ""
+                    invalid = false
+                    editing = true
+                },
+            ) {
+                Text(stringResource(R.string.youtube_cookie_import))
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.youtube_cookie_imported),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        draft = cookie.orEmpty()
+                        invalid = false
+                        editing = true
+                    },
+                ) {
+                    Text(stringResource(R.string.youtube_cookie_update))
+                }
+                TextButton(onClick = container.youTubeCookieStore::clear) {
+                    Text(stringResource(R.string.youtube_cookie_clear))
+                }
+            }
+        }
+    }
+
+    if (editing) {
+        AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text(stringResource(R.string.youtube_cookie_import)) },
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.youtube_cookie_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = {
+                            draft = it
+                            invalid = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 5,
+                        maxLines = 8,
+                        placeholder = { Text("SID=...; HSID=...; SSID=...; SAPISID=...") },
+                    )
+                    if (invalid) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.youtube_cookie_invalid),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (container.youTubeCookieStore.save(draft)) {
+                            editing = false
+                        } else {
+                            invalid = true
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
