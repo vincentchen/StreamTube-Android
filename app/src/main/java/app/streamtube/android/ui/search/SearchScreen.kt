@@ -42,11 +42,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.streamtube.android.R
 import app.streamtube.android.data.FeedEntry
 import app.streamtube.android.data.LocalStore
 import app.streamtube.android.data.YouTubeRepository
@@ -107,7 +109,7 @@ fun SearchScreen(
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester),
-                placeholder = { Text("Search YouTube") },
+                placeholder = { Text(stringResource(R.string.search_hint)) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
@@ -138,8 +140,8 @@ fun SearchScreen(
             if (ui.query.isBlank()) {
                 if (ui.recent.isEmpty()) {
                     EmptyState(
-                        title = "Search YouTube",
-                        message = "Find videos and channels. Try a topic, a title or paste a link.",
+                        title = stringResource(R.string.search_hint),
+                        message = stringResource(R.string.search_empty_message),
                     )
                 } else {
                     Row(
@@ -149,12 +151,12 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Recent searches",
+                            text = stringResource(R.string.search_recent),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = "Clear",
+                            text = stringResource(R.string.search_clear),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.clickable { vm.clearRecentSearches() },
@@ -208,11 +210,17 @@ fun SearchScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(listOf("all" to "All", "videos" to "Videos", "channels" to "Channels")) { (key, label) ->
+                items(
+                    listOf(
+                        "all" to R.string.search_filter_all,
+                        "videos" to R.string.search_filter_videos,
+                        "channels" to R.string.search_filter_channels,
+                    ),
+                ) { (key, label) ->
                     FilterChip(
                         selected = ui.filter == key,
                         onClick = { vm.setFilter(key) },
-                        label = { Text(label) },
+                        label = { Text(stringResource(label)) },
                     )
                 }
             }
@@ -225,7 +233,7 @@ fun SearchScreen(
                     )
                     ui.items.isEmpty() -> EmptyState(
                         title = "No results",
-                        message = "Nothing matched \"${ui.query}\". Try another search.",
+                        message = stringResource(R.string.search_no_results, ui.query),
                     )
                     else -> LazyColumn(
                         state = listState,

@@ -3,13 +3,11 @@
     <string name="app_name">StreamTube</string>
 
     <!-- Bot check / LOGIN_REQUIRED error -->
-    <string name="bot_check_message">
-        YouTube is asking this network to sign in. That is a temporary IP block, not an app error.
-        Turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.
-    </string>
+    <string name="bot_check_message">YouTube is asking this network to sign in. That is a temporary IP block, not an app error. Turn off any VPN or proxy, switch between Wi-Fi and mobile data, or wait a while, then retry.</string>
 
     <!-- Search -->
     <string name="search_hint">Search YouTube</string>
+    <string name="search_empty_message">Find videos and channels. Try a topic, a title or paste a link.</string>
     <string name="search_recent">Recent searches</string>
     <string name="search_clear">Clear</string>
     <string name="search_no_recent">No recent searches</string>
@@ -18,7 +16,7 @@
     <string name="search_filter_channels">Channels</string>
 
     <!-- Search results -->
-    <string name="search_no_results">Nothing matched \"${query}\". Try another search.</string>
+    <string name="search_no_results">Nothing matched \"%1$s\". Try another search.</string>
 
     <!-- Generic error messages -->
     <string name="error_could_not_load_this_video">Could not load this video</string>
