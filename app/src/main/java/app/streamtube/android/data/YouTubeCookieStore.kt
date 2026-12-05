@@ -1,6 +1,8 @@
 package app.streamtube.android.data
 
 import android.content.Context
+import android.util.Log
+import android.webkit.CookieManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,9 +37,20 @@ class YouTubeCookieStore(context: Context) {
     fun clear() {
         prefs.edit().remove(KEY).apply()
         _cookie.value = null
+        // Also sign out of the in-app WebView, otherwise reopening the sign-in dialog would
+        // silently import the same session again.
+        try {
+            CookieManager.getInstance().apply {
+                removeAllCookies(null)
+                flush()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not clear the WebView cookie jar", e)
+        }
     }
 
     private companion object {
+        const val TAG = "YouTubeCookieStore"
         const val PREFS = "streamtube_youtube_auth"
         const val KEY = "cookies"
     }
